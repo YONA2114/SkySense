@@ -1,69 +1,67 @@
 
 'use server';
-/**
- * @fileOverview A Smart Outfit & Activity Advisor AI agent powered by DeepSeek.
- *
- * - smartOutfitAdvisor - A function that provides personalized clothing recommendations and activity warnings.
- * - SmartOutfitAdvisorInput - The input type for the smartOutfitAdvisor function.
- * - SmartOutfitAdvisorOutput - The return type for the smartOutfitAdvisor function.
- */
 
-import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import { deepseek } from "@/lib/deepseek";
+import { z } from 'zod';
 
 const SmartOutfitAdvisorInputSchema = z.object({
-  temperature: z.number().describe('Current temperature in Celsius.'),
-  weatherCondition: z.string().describe('A brief description of the current weather condition (e.g., "Sunny", "Light Rain", "Cloudy", "Snow").'),
-  feelsLikeTemperature: z.number().describe('"Feels like" temperature in Celsius.'),
-  humidity: z.number().describe('Current humidity in percentage (0-100).'),
-  windSpeed: z.number().describe('Current wind speed in km/h.'),
-  uvIndex: z.number().describe('Current UV Index (0-11+).'),
-  rainProbability: z.number().describe('Probability of rain in percentage (0-100).'),
-  airQualityIndex: z.number().optional().describe('Current Air Quality Index, if available.'),
-  location: z.string().describe('The user\'s current location (e.g., "London", "New York City").'),
+  temperature: z.number(),
+  weatherCondition: z.string(),
+  feelsLikeTemperature: z.number(),
+  humidity: z.number(),
+  windSpeed: z.number(),
+  uvIndex: z.number(),
+  rainProbability: z.number(),
+  airQualityIndex: z.number().optional(),
+  location: z.string(),
 });
 export type SmartOutfitAdvisorInput = z.infer<typeof SmartOutfitAdvisorInputSchema>;
 
 const SmartOutfitAdvisorOutputSchema = z.object({
-  clothingRecommendation: z.string().describe('A detailed recommendation for appropriate clothing based on the weather.'),
-  activityWarning: z.string().describe('Warnings or advice for outdoor activities based on the weather conditions.'),
+  clothingRecommendation: z.string(),
+  activityWarning: z.string(),
 });
 export type SmartOutfitAdvisorOutput = z.infer<typeof SmartOutfitAdvisorOutputSchema>;
 
+/**
+ * Smart Outfit & Activity Advisor powered by DeepSeek.
+ */
 export async function smartOutfitAdvisor(input: SmartOutfitAdvisorInput): Promise<SmartOutfitAdvisorOutput> {
-  return smartOutfitAdvisorFlow(input);
-}
+  try {
+    const completion = await deepseek.chat.completions.create({
+      model: "deepseek-chat",
+      messages: [
+        {
+          role: "system",
+          content: `You are a Smart Outfit & Activity Advisor for the SkySense weather app. 
+          Your goal is to provide personalized clothing recommendations and activity warnings based on current weather.
+          Be helpful, concise, and provide actionable advice.
+          ALWAYS respond in JSON format: { "clothingRecommendation": "...", "activityWarning": "..." }`
+        },
+        {
+          role: "user",
+          content: `Location: ${input.location}
+          Temperature: ${input.temperature}°C (Feels like: ${input.feelsLikeTemperature}°C)
+          Condition: ${input.weatherCondition}
+          Humidity: ${input.humidity}%
+          Wind: ${input.windSpeed} km/h
+          UV: ${input.uvIndex}
+          Rain Prob: ${input.rainProbability}%
+          ${input.airQualityIndex ? `AQI: ${input.airQualityIndex}` : ''}`
+        }
+      ],
+      response_format: { type: 'json_object' }
+    });
 
-const prompt = ai.definePrompt({
-  name: 'smartOutfitAdvisorPrompt',
-  model: 'openai/deepseek-chat',
-  input: {schema: SmartOutfitAdvisorInputSchema},
-  output: {schema: SmartOutfitAdvisorOutputSchema},
-  prompt: `You are a Smart Outfit & Activity Advisor for the SkySense weather app. Your goal is to provide users with personalized clothing recommendations and activity warnings based on current weather conditions. Be helpful, concise, and provide actionable advice.
+    const content = completion.choices[0].message.content;
+    if (!content) throw new Error("No response from DeepSeek");
 
-Here are the current weather conditions for {{{location}}}:
-Temperature: {{{temperature}}}°C
-Feels like: {{{feelsLikeTemperature}}}°C
-Weather Condition: {{{weatherCondition}}}
-Humidity: {{{humidity}}}%
-Wind Speed: {{{windSpeed}}} km/h
-UV Index: {{{uvIndex}}}
-Rain Probability: {{{rainProbability}}}%
-{{#if airQualityIndex}}Air Quality Index: {{{airQualityIndex}}}{{/if}}
-
-Based on these conditions, please provide:
-1. A detailed clothing recommendation.
-2. Any relevant warnings or advice for outdoor activities.`,
-});
-
-const smartOutfitAdvisorFlow = ai.defineFlow(
-  {
-    name: 'smartOutfitAdvisorFlow',
-    inputSchema: SmartOutfitAdvisorInputSchema,
-    outputSchema: SmartOutfitAdvisorOutputSchema,
-  },
-  async input => {
-    const {output} = await prompt(input);
-    return output!;
+    return JSON.parse(content) as SmartOutfitAdvisorOutput;
+  } catch (error) {
+    console.error("SmartOutfitAdvisor Error:", error);
+    return { 
+      clothingRecommendation: "Check your local conditions for the best clothing choice.",
+      activityWarning: "Be careful when heading outdoors."
+    };
   }
-);
+}
