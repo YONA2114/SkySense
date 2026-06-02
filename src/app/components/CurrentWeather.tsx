@@ -1,0 +1,69 @@
+"use client"
+
+import React from 'react';
+import { WeatherData } from '../lib/weather-types';
+import { GlassCard } from './GlassCard';
+import { Sun, Cloud, CloudRain, CloudLightning, Snowflake, Moon, Wind } from 'lucide-react';
+import { motion } from 'framer-motion';
+
+const ConditionIcon = ({ condition, size = 48 }: { condition: string, size?: number }) => {
+  switch (condition) {
+    case 'Sunny': return <Sun className="text-yellow-400" size={size} />;
+    case 'Rainy': return <CloudRain className="text-blue-400" size={size} />;
+    case 'Thunderstorm': return <CloudLightning className="text-purple-400" size={size} />;
+    case 'Snow': return <Snowflake className="text-blue-100" size={size} />;
+    case 'Cloudy': return <Cloud className="text-gray-300" size={size} />;
+    case 'Night Clear': return <Moon className="text-indigo-200" size={size} />;
+    default: return <Sun className="text-yellow-400" size={size} />;
+  }
+};
+
+export const CurrentWeather: React.FC<{ data: WeatherData, loading: boolean }> = ({ data, loading }) => {
+  return (
+    <GlassCard className="relative overflow-hidden min-h-[400px] flex flex-col justify-between" delay={0.1}>
+      <div className="absolute top-0 right-0 p-8 opacity-20 transform translate-x-10 -translate-y-10">
+        <ConditionIcon condition={data.condition} size={280} />
+      </div>
+
+      <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-end w-full h-full gap-8">
+        <div className="space-y-4">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ type: "spring", stiffness: 100 }}
+            className="flex items-center gap-4"
+          >
+            <span className="text-9xl font-bold tracking-tighter text-glow">
+              {data.temperature}°
+            </span>
+            <div className="space-y-0">
+              <p className="text-2xl font-medium text-white/80">{data.condition}</p>
+              <p className="text-white/40">Feels like {data.feelsLike}°</p>
+            </div>
+          </motion.div>
+
+          <div className="flex flex-wrap gap-4 pt-4">
+            <div className="glass px-4 py-2 rounded-full flex items-center gap-2">
+              <Wind className="h-4 w-4 text-accent" />
+              <span className="text-sm font-medium">{data.windSpeed} km/h Wind</span>
+            </div>
+            <div className="glass px-4 py-2 rounded-full flex items-center gap-2">
+              <Cloud className="h-4 w-4 text-primary" />
+              <span className="text-sm font-medium">{data.humidity}% Humidity</span>
+            </div>
+            <div className="glass px-4 py-2 rounded-full flex items-center gap-2">
+              <Sun className="h-4 w-4 text-yellow-400" />
+              <span className="text-sm font-medium">UV {data.uvIndex} High</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="w-full md:w-auto md:text-right space-y-1">
+          <p className="text-white/40 uppercase tracking-widest text-xs font-bold">Local Time</p>
+          <p className="text-3xl font-medium">{new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+          <p className="text-white/60">{new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}</p>
+        </div>
+      </div>
+    </GlassCard>
+  );
+};

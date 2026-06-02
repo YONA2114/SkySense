@@ -1,0 +1,118 @@
+"use client"
+
+import React, { useState } from 'react';
+import { useWeather } from '../hooks/use-weather';
+import { AtmosphericBackground } from './AtmosphericBackground';
+import { CurrentWeather } from './CurrentWeather';
+import { Forecasts } from './Forecasts';
+import { MetricsGrid } from './MetricsGrid';
+import { SmartAdvisor } from './SmartAdvisor';
+import { Search, MapPin, Loader2, Sparkles, Heart } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { motion, AnimatePresence } from 'framer-motion';
+
+export const WeatherDashboard: React.FC = () => {
+  const { data, loading, searchCity } = useWeather();
+  const [searchValue, setSearchValue] = useState('');
+  const [isSearching, setIsSearching] = useState(false);
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchValue.trim()) {
+      searchCity(searchValue.trim());
+      setIsSearching(false);
+    }
+  };
+
+  const getTimeGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour < 12) return "Good Morning";
+    if (hour < 17) return "Good Afternoon";
+    if (hour < 21) return "Good Evening";
+    return "Good Night";
+  };
+
+  if (!data && loading) {
+    return (
+      <div className="h-screen w-full flex items-center justify-center bg-[#171B1D]">
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="flex flex-col items-center gap-4"
+        >
+          <div className="relative">
+            <Loader2 className="h-12 w-12 text-primary animate-spin" />
+            <div className="absolute inset-0 bg-primary/20 blur-xl rounded-full" />
+          </div>
+          <p className="text-white/60 font-medium tracking-widest uppercase text-xs">SkySense Syncing...</p>
+        </motion.div>
+      </div>
+    );
+  }
+
+  if (!data) return null;
+
+  return (
+    <div className="relative min-h-screen w-full p-4 md:p-8 lg:p-12 transition-all duration-1000">
+      <AtmosphericBackground condition={data.condition} />
+
+      <header className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-12">
+        <motion.div
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          className="space-y-1"
+        >
+          <div className="flex items-center gap-2">
+            <span className="text-primary font-bold text-2xl tracking-tighter">SkySense</span>
+            <Sparkles className="h-4 w-4 text-accent" />
+          </div>
+          <h1 className="text-4xl md:text-5xl font-bold text-white tracking-tight">
+            {getTimeGreeting()}, <span className="text-glow">{data.city}</span>
+          </h1>
+        </motion.div>
+
+        <div className="flex items-center gap-3 w-full md:w-auto">
+          <form onSubmit={handleSearch} className="relative flex-1 md:w-80">
+            <Input 
+              placeholder="Search city..." 
+              className="glass border-none h-12 pl-10 text-white placeholder:text-white/40 focus-visible:ring-1 focus-visible:ring-primary rounded-full"
+              value={searchValue}
+              onChange={(e) => setSearchValue(e.target.value)}
+            />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-white/40" />
+          </form>
+          <Button size="icon" className="h-12 w-12 rounded-full glass hover:bg-white/20">
+            <MapPin className="h-5 w-5 text-white" />
+          </Button>
+          <Button size="icon" className="h-12 w-12 rounded-full glass hover:bg-white/20">
+            <Heart className="h-5 w-5 text-white" />
+          </Button>
+        </div>
+      </header>
+
+      <main className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Left Column - Hero */}
+        <div className="lg:col-span-8 space-y-6">
+          <CurrentWeather data={data} loading={loading} />
+          <Forecasts data={data} />
+        </div>
+
+        {/* Right Column - Metrics & AI */}
+        <div className="lg:col-span-4 space-y-6">
+          <SmartAdvisor weather={data} />
+          <MetricsGrid data={data} />
+        </div>
+      </main>
+
+      <footer className="max-w-7xl mx-auto mt-12 py-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-4 text-white/40 text-sm">
+        <p>&copy; 2024 SkySense. Atmospheric Data Oracle.</p>
+        <div className="flex gap-6">
+          <a href="#" className="hover:text-white transition-colors">Privacy</a>
+          <a href="#" className="hover:text-white transition-colors">Terms</a>
+          <a href="#" className="hover:text-white transition-colors">API Docs</a>
+        </div>
+      </footer>
+    </div>
+  );
+};

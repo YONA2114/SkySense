@@ -1,3 +1,9 @@
+import { WeatherDashboard } from './components/WeatherDashboard';
+
 export default function Home() {
-  return <></>;
+  return (
+    <main className="min-h-screen">
+      <WeatherDashboard />
+    </main>
+  );
 }
