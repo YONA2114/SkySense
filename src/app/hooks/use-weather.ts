@@ -1,15 +1,21 @@
+
 "use client"
 
 import { useState, useEffect, useCallback } from 'react';
 import { WeatherData, WeatherCondition } from '../lib/weather-types';
 
-const mockCities: Record<string, Partial<WeatherData>> = {
-  'mumbai': { temperature: 32, condition: 'Sunny', humidity: 65, windSpeed: 12, city: 'Mumbai', country: 'IN' },
-  'london': { temperature: 14, condition: 'Rainy', humidity: 80, windSpeed: 20, city: 'London', country: 'GB' },
-  'new york': { temperature: 22, condition: 'Cloudy', humidity: 55, windSpeed: 15, city: 'New York', country: 'US' },
-  'tokyo': { temperature: 18, condition: 'Night Clear', humidity: 60, windSpeed: 10, city: 'Tokyo', country: 'JP' },
-  'paris': { temperature: 16, condition: 'Fog', humidity: 85, windSpeed: 8, city: 'Paris', country: 'FR' },
-};
+/**
+ * Maps WMO Weather Codes to our local WeatherCondition type.
+ */
+function mapWMOCode(code: number, isDay: boolean): WeatherCondition {
+  if (code === 0) return isDay ? 'Sunny' : 'Night Clear';
+  if (code >= 1 && code <= 3) return 'Cloudy';
+  if (code === 45 || code === 48) return 'Fog';
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return 'Rainy';
+  if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) return 'Snow';
+  if (code >= 95) return 'Thunderstorm';
+  return 'Sunny';
+}
 
 export function useWeather() {
   const [data, setData] = useState<WeatherData | null>(null);
@@ -21,54 +27,59 @@ export function useWeather() {
     setLoading(true);
     setError(null);
 
-    // Simulate network latency for cinematic feel
-    await new Promise(resolve => setTimeout(resolve, 1000));
-
     try {
-      const searchKey = targetCity.toLowerCase();
-      const mockBase = mockCities[searchKey] || {
-        temperature: Math.floor(Math.random() * 15) + 15,
-        condition: ['Sunny', 'Cloudy', 'Rainy', 'Fog', 'Thunderstorm', 'Snow'][Math.floor(Math.random() * 6)] as WeatherCondition,
-        humidity: Math.floor(Math.random() * 40) + 40,
-        windSpeed: Math.floor(Math.random() * 25) + 5,
-        city: targetCity.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '),
-        country: 'Global'
-      };
+      // 1. Geocoding - Find lat/lon for city (Keyless API)
+      const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(targetCity)}&count=1&language=en&format=json`);
+      const geoData = await geoRes.json();
 
-      const now = new Date();
-      
+      if (!geoData.results || geoData.results.length === 0) {
+        throw new Error(`City "${targetCity}" not found.`);
+      }
+
+      const { latitude, longitude, name, country_code, timezone } = geoData.results[0];
+
+      // 2. Weather Data - Fetch current, hourly, and daily (Keyless API)
+      const weatherRes = await fetch(
+        `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,surface_pressure,visibility&hourly=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max&timezone=${encodeURIComponent(timezone)}`
+      );
+      const wData = await weatherRes.json();
+
+      const current = wData.current;
+      const daily = wData.daily;
+      const hourly = wData.hourly;
+
       const result: WeatherData = {
-        city: mockBase.city || targetCity,
-        country: mockBase.country || 'Unknown',
-        temperature: mockBase.temperature || 25,
-        condition: mockBase.condition || 'Sunny',
-        feelsLike: (mockBase.temperature || 25) - 2,
-        humidity: mockBase.humidity || 50,
-        windSpeed: mockBase.windSpeed || 15,
-        uvIndex: Math.floor(Math.random() * 8) + 1,
-        visibility: mockBase.condition === 'Fog' ? 2 : 10,
-        airQuality: Math.floor(Math.random() * 60) + 20,
-        sunrise: '06:12 AM',
-        sunset: '06:48 PM',
-        rainProbability: mockBase.condition === 'Rainy' ? 88 : mockBase.condition === 'Thunderstorm' ? 95 : 5,
+        city: name,
+        country: country_code,
+        temperature: Math.round(current.temperature_2m),
+        condition: mapWMOCode(current.weather_code, current.is_day === 1),
+        feelsLike: Math.round(current.apparent_temperature),
+        humidity: current.relative_humidity_2m,
+        windSpeed: Math.round(current.wind_speed_10m),
+        uvIndex: daily.uv_index_max[0],
+        visibility: Math.round(current.visibility / 1000), // convert to km
+        airQuality: 25, // Open-Meteo requires separate API for AQI, defaulting to safe value
+        sunrise: new Date(daily.sunrise[0]).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        sunset: new Date(daily.sunset[0]).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        rainProbability: daily.precipitation_probability_max[0],
         hourly: Array.from({ length: 8 }).map((_, i) => ({
-          time: new Date(now.getTime() + i * 3600000).toLocaleTimeString([], { hour: 'numeric', hour12: true }),
-          temp: (mockBase.temperature || 25) + Math.floor(Math.random() * 4) - 2,
-          icon: (mockBase.condition || 'Sunny').toLowerCase().includes('rain') ? 'cloud-rain' : 
-                (mockBase.condition || 'Sunny').toLowerCase().includes('sunny') ? 'sun' : 'cloud'
+          time: new Date(hourly.time[i]).toLocaleTimeString([], { hour: 'numeric', hour12: true }),
+          temp: Math.round(hourly.temperature_2m[i]),
+          icon: mapWMOCode(hourly.weather_code[i], true).toLowerCase().replace(' ', '-')
         })),
-        daily: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => ({
-          day,
-          high: (mockBase.temperature || 25) + Math.floor(Math.random() * 5),
-          low: (mockBase.temperature || 25) - Math.floor(Math.random() * 5),
-          condition: mockBase.condition || 'Sunny',
-          icon: (mockBase.condition || 'Sunny').toLowerCase()
+        daily: daily.time.map((time: string, i: number) => ({
+          day: new Date(time).toLocaleDateString('en-US', { weekday: 'short' }),
+          high: Math.round(daily.temperature_2m_max[i]),
+          low: Math.round(daily.temperature_2m_min[i]),
+          condition: mapWMOCode(daily.weather_code[i], true),
+          icon: mapWMOCode(daily.weather_code[i], true).toLowerCase().replace(' ', '-')
         }))
       };
 
       setData(result);
-    } catch (err) {
-      setError("Failed to sync atmospheric data.");
+    } catch (err: any) {
+      console.error(err);
+      setError(err.message || "Failed to sync atmospheric data.");
     } finally {
       setLoading(false);
     }

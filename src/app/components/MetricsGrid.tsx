@@ -1,3 +1,4 @@
+
 "use client"
 
 import React from 'react';
@@ -7,6 +8,21 @@ import { Sun, Wind, Droplets, Eye, Sunrise, Sunset, Activity } from 'lucide-reac
 import { Progress } from '@/components/ui/progress';
 
 export const MetricsGrid: React.FC<{ data: WeatherData }> = ({ data }) => {
+  const getUVStatus = (uv: number) => {
+    if (uv <= 2) return "Low";
+    if (uv <= 5) return "Moderate";
+    if (uv <= 7) return "High";
+    if (uv <= 10) return "Very High";
+    return "Extreme";
+  };
+
+  const getVisibilityStatus = (vis: number) => {
+    if (vis > 10) return "Excellent";
+    if (vis > 5) return "Good";
+    if (vis > 2) return "Moderate";
+    return "Poor";
+  };
+
   return (
     <div className="grid grid-cols-2 gap-4">
       {/* Air Quality */}
@@ -17,8 +33,10 @@ export const MetricsGrid: React.FC<{ data: WeatherData }> = ({ data }) => {
           </div>
           <span className="text-sm font-bold text-accent">{data.airQuality} AQI</span>
         </div>
-        <Progress value={data.airQuality} className="h-2 bg-white/10" />
-        <p className="text-xs text-white/40">Air is clean and fresh today.</p>
+        <Progress value={data.airQuality} max={100} className="h-2 bg-white/10" />
+        <p className="text-xs text-white/40">
+          {data.airQuality < 50 ? "Air is clean and fresh today." : "Moderate air quality detected."}
+        </p>
       </GlassCard>
 
       {/* UV Index */}
@@ -27,7 +45,9 @@ export const MetricsGrid: React.FC<{ data: WeatherData }> = ({ data }) => {
           <Sun className="h-4 w-4" /> UV Index
         </div>
         <p className="text-2xl font-bold">{data.uvIndex}</p>
-        <p className="text-xs text-accent font-medium">High Risk</p>
+        <p className={`text-xs font-medium ${data.uvIndex > 5 ? 'text-orange-400' : 'text-accent'}`}>
+          {getUVStatus(data.uvIndex)}
+        </p>
       </GlassCard>
 
       {/* Visibility */}
@@ -36,7 +56,7 @@ export const MetricsGrid: React.FC<{ data: WeatherData }> = ({ data }) => {
           <Eye className="h-4 w-4" /> Visibility
         </div>
         <p className="text-2xl font-bold">{data.visibility} km</p>
-        <p className="text-xs text-white/40">Perfectly clear</p>
+        <p className="text-xs text-white/40">{getVisibilityStatus(data.visibility)}</p>
       </GlassCard>
 
       {/* Humidity */}
@@ -45,7 +65,7 @@ export const MetricsGrid: React.FC<{ data: WeatherData }> = ({ data }) => {
           <Droplets className="h-4 w-4" /> Humidity
         </div>
         <p className="text-2xl font-bold">{data.humidity}%</p>
-        <p className="text-xs text-white/40">The dew point is 12°</p>
+        <p className="text-xs text-white/40">Relative humidity levels</p>
       </GlassCard>
 
       {/* Wind */}
@@ -54,7 +74,7 @@ export const MetricsGrid: React.FC<{ data: WeatherData }> = ({ data }) => {
           <Wind className="h-4 w-4" /> Wind
         </div>
         <p className="text-2xl font-bold">{data.windSpeed}</p>
-        <p className="text-xs text-white/40">km/h NW</p>
+        <p className="text-xs text-white/40">km/h Speed</p>
       </GlassCard>
 
       {/* Sunrise/Sunset */}
