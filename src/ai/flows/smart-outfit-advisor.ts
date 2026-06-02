@@ -1,4 +1,3 @@
-
 'use server';
 
 import { deepseek } from "@/lib/deepseek";
@@ -25,18 +24,19 @@ export type SmartOutfitAdvisorOutput = z.infer<typeof SmartOutfitAdvisorOutputSc
 
 /**
  * Smart Outfit & Activity Advisor powered by DeepSeek.
- * Optimized for cinematic weather intelligence.
+ * Provides cinematic, weather-intelligent recommendations.
  */
 export async function smartOutfitAdvisor(input: SmartOutfitAdvisorInput): Promise<SmartOutfitAdvisorOutput> {
   const fallback = { 
-    clothingRecommendation: "Dress comfortably for the current local conditions.",
-    activityWarning: "Standard caution is advised for outdoor activities." 
+    clothingRecommendation: "Dress comfortably for the local conditions in your area.",
+    activityWarning: "Standard atmospheric caution is advised for all outdoor pursuits." 
   };
 
-  if (!process.env.DEEPSEEK_API_KEY) {
+  const apiKey = process.env.DEEPSEEK_API_KEY;
+  if (!apiKey || apiKey === 'your_deepseek_api_key_here') {
     return { 
-      clothingRecommendation: "Please configure your DeepSeek API key to enable AI outfit advice.",
-      activityWarning: "AI analysis is currently offline." 
+      clothingRecommendation: "AI advisor is offline: API key required.",
+      activityWarning: "Please configure your credentials." 
     };
   }
 
@@ -46,34 +46,38 @@ export async function smartOutfitAdvisor(input: SmartOutfitAdvisorInput): Promis
       messages: [
         {
           role: "system",
-          content: `You are a cinematic Smart Outfit & Activity Advisor for SkySense. 
-          Provide stylish, specific clothing advice and health/safety activity warnings.
+          content: `You are the SkySense AI Smart Advisor. You provide stylish, specific clothing advice and activity safety warnings based on weather data.
+          Your tone is professional, cinematic, and insightful.
           
           CRITICAL: Your response MUST be a valid JSON object with exactly two keys: "clothingRecommendation" and "activityWarning".
-          Example: {"clothingRecommendation": "A light trench coat...", "activityWarning": "High UV levels detected..."}`
+          Do not use markdown formatting in the strings.`
         },
         {
           role: "user",
-          content: `Weather Report for ${input.location}:
-          - Temp: ${input.temperature}°C (Feels like ${input.feelsLikeTemperature}°C)
-          - Condition: ${input.weatherCondition}
-          - Humidity: ${input.humidity}%, Wind: ${input.windSpeed}km/h
-          - UV: ${input.uvIndex}, Rain: ${input.rainProbability}%`
+          content: `Atmospheric Report for ${input.location}:
+          - Temperature: ${input.temperature}°C (Feels like ${input.feelsLikeTemperature}°C)
+          - Sky Condition: ${input.weatherCondition}
+          - Humidity: ${input.humidity}%
+          - Wind Speed: ${input.windSpeed}km/h
+          - UV Index: ${input.uvIndex}
+          - Precipitation Probability: ${input.rainProbability}%`
         }
       ],
       response_format: { type: 'json_object' }
     });
 
-    const content = completion.choices[0].message.content;
-    if (!content) throw new Error("Empty response from AI engine");
+    const content = completion.choices[0].message.content?.trim();
+    if (!content) throw new Error("Empty AI response");
 
-    const parsed = JSON.parse(content);
+    const jsonStr = content.replace(/^```json\n?/, '').replace(/\n?```$/, '').trim();
+    const parsed = JSON.parse(jsonStr);
+    
     return {
       clothingRecommendation: parsed.clothingRecommendation || fallback.clothingRecommendation,
       activityWarning: parsed.activityWarning || fallback.activityWarning
     };
   } catch (error) {
-    console.error("SmartOutfitAdvisor Connection Error:", error);
+    console.error("SmartOutfitAdvisor Error:", error);
     return fallback;
   }
 }

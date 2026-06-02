@@ -1,4 +1,3 @@
-
 'use server';
 
 import { deepseek } from "@/lib/deepseek";
@@ -17,11 +16,13 @@ export type SkyAssistantOutput = z.infer<typeof SkyAssistantOutputSchema>;
 
 /**
  * A general-purpose SkySense Assistant powered by DeepSeek.
- * Optimized for reliability and clean JSON output.
+ * Uses a robust parsing strategy to handle various AI output formats.
  */
 export async function skyAssistant(input: SkyAssistantInput): Promise<SkyAssistantOutput> {
-  if (!process.env.DEEPSEEK_API_KEY) {
-    return { reply: "The SkySense Assistant is currently unavailable because the API key is missing. Please check the server configuration." };
+  const apiKey = process.env.DEEPSEEK_API_KEY;
+  
+  if (!apiKey || apiKey === 'your_deepseek_api_key_here') {
+    return { reply: "The SkySense Assistant is awaiting its activation key. Please configure the DEEPSEEK_API_KEY in the environment settings." };
   }
 
   try {
@@ -30,44 +31,40 @@ export async function skyAssistant(input: SkyAssistantInput): Promise<SkyAssista
       messages: [
         {
           role: "system",
-          content: `You are the SkySense Virtual Assistant, a friendly and knowledgeable weather expert. 
-          Maintain a premium, cinematic, and professional tone.
+          content: `You are the SkySense Virtual Assistant, a premium, cinematic weather expert. 
+          Your tone is sophisticated, helpful, and slightly futuristic.
           
-          CRITICAL: Your entire response MUST be a valid JSON object with exactly one key "reply". 
-          Do not include any text before or after the JSON.
-          Example: {"reply": "The weather today is wonderful!"}`
+          CRITICAL: Your entire response MUST be a valid JSON object with exactly one key "reply".
+          Do not include any markdown code blocks or additional text.
+          
+          Example: {"reply": "The current atmospheric conditions are looking quite favorable for your evening walk."}`
         },
         {
           role: "user",
           content: `User Message: ${input.message}${input.context ? `\nContext: ${input.context}` : ''}`
         }
       ],
-      // Use standard completion with JSON-like instructions if the model doesn't support json_object mode consistently
       response_format: { type: 'json_object' }
     });
 
-    const content = completion.choices[0].message.content;
-    if (!content) throw new Error("No response from AI engine");
-    
+    const content = completion.choices[0].message.content?.trim();
+    if (!content) throw new Error("No response content from AI");
+
     try {
-      // Attempt to parse the JSON response
-      const parsed = JSON.parse(content);
+      // Robust JSON parsing: remove markdown blocks if the model accidentally included them
+      const jsonStr = content.replace(/^```json\n?/, '').replace(/\n?```$/, '').trim();
+      const parsed = JSON.parse(jsonStr);
       return { reply: parsed.reply || content };
     } catch (parseError) {
-      // If parsing fails, return the raw content if it looks like a reply
-      return { reply: content.length > 0 ? content : "I apologize, I'm processing that information right now." };
+      // If it's not valid JSON but has text, return the text as a fallback
+      return { reply: content };
     }
   } catch (error: any) {
-    // Log error internally for debugging (standard dev overlay handles this)
-    console.error("SkyAssistant Connection Error:", error);
+    console.error("SkyAssistant Error:", error);
     
-    // Provide a more helpful failure message
-    if (error?.status === 401) {
-      return { reply: "My authentication with the weather center failed. Please verify the API key." };
-    }
-    if (error?.status === 429) {
-      return { reply: "I'm a bit overwhelmed with requests right now. Could you try asking me again in a few seconds?" };
-    }
+    // Friendly contextual error messages
+    if (error?.status === 401) return { reply: "I'm having trouble verifying my credentials. Please check the API key configuration." };
+    if (error?.status === 429) return { reply: "I'm currently handling a high volume of atmospheric data. Could you please try again in a few seconds?" };
     
     return { reply: "I'm having a bit of trouble syncing with my atmospheric sensors. Let me try to refresh my data—could you ask again?" };
   }
