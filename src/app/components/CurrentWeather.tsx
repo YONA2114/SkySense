@@ -1,6 +1,7 @@
+
 "use client"
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { WeatherData } from '../lib/weather-types';
 import { GlassCard } from './GlassCard';
 import { Sun, Cloud, CloudRain, CloudLightning, Snowflake, Moon, Wind } from 'lucide-react';
@@ -19,6 +20,21 @@ const ConditionIcon = ({ condition, size = 48 }: { condition: string, size?: num
 };
 
 export const CurrentWeather: React.FC<{ data: WeatherData, loading: boolean }> = ({ data, loading }) => {
+  const [time, setTime] = useState<string>('');
+  const [date, setDate] = useState<string>('');
+
+  useEffect(() => {
+    // Setting time and date on mount to avoid hydration mismatch
+    setTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+    setDate(new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }));
+    
+    const interval = setInterval(() => {
+      setTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+    }, 60000);
+    
+    return () => clearInterval(interval);
+  }, []);
+
   return (
     <GlassCard className="relative overflow-hidden min-h-[400px] flex flex-col justify-between" delay={0.1}>
       <div className="absolute top-0 right-0 p-8 opacity-20 transform translate-x-10 -translate-y-10">
@@ -60,8 +76,8 @@ export const CurrentWeather: React.FC<{ data: WeatherData, loading: boolean }> =
 
         <div className="w-full md:w-auto md:text-right space-y-1">
           <p className="text-white/40 uppercase tracking-widest text-xs font-bold">Local Time</p>
-          <p className="text-3xl font-medium">{new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
-          <p className="text-white/60">{new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}</p>
+          <p className="text-3xl font-medium">{time || '--:--'}</p>
+          <p className="text-white/60">{date || 'Loading...'}</p>
         </div>
       </div>
     </GlassCard>

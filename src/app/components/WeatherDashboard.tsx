@@ -1,6 +1,7 @@
+
 "use client"
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useWeather } from '@/app/hooks/use-weather';
 import { AtmosphericBackground } from './AtmosphericBackground';
 import { CurrentWeather } from './CurrentWeather';
@@ -11,27 +12,47 @@ import { SkyAssistant } from './SkyAssistant';
 import { Search, MapPin, Loader2, Sparkles, Heart } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { useToast } from '@/hooks/use-toast';
 
 export const WeatherDashboard: React.FC = () => {
   const { data, loading, searchCity } = useWeather();
   const [searchValue, setSearchValue] = useState('');
-  const [isSearching, setIsSearching] = useState(false);
+  const [greeting, setGreeting] = useState<string>('Hello');
+  const { toast } = useToast();
+
+  useEffect(() => {
+    // Resolve hydration mismatch for time-based greeting
+    const hour = new Date().getHours();
+    if (hour < 12) setGreeting("Good Morning");
+    else if (hour < 17) setGreeting("Good Afternoon");
+    else if (hour < 21) setGreeting("Good Evening");
+    else setGreeting("Good Night");
+  }, []);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchValue.trim()) {
       searchCity(searchValue.trim());
-      setIsSearching(false);
+      setSearchValue('');
     }
   };
 
-  const getTimeGreeting = () => {
-    const hour = new Date().getHours();
-    if (hour < 12) return "Good Morning";
-    if (hour < 17) return "Good Afternoon";
-    if (hour < 21) return "Good Evening";
-    return "Good Night";
+  const handleLocate = () => {
+    toast({
+      title: "Locating...",
+      description: "Detecting your current location.",
+    });
+    // For demo: search for London if current is Mumbai and vice versa
+    const nextCity = data?.city === 'Mumbai' ? 'London' : 'Mumbai';
+    searchCity(nextCity);
+  };
+
+  const handleFavorite = () => {
+    toast({
+      title: "Added to Favorites",
+      description: `${data?.city} has been added to your favorites.`,
+    });
   };
 
   if (!data && loading) {
@@ -69,7 +90,7 @@ export const WeatherDashboard: React.FC = () => {
             <Sparkles className="h-4 w-4 text-accent" />
           </div>
           <h1 className="text-4xl md:text-5xl font-bold text-white tracking-tight">
-            {getTimeGreeting()}, <span className="text-glow">{data.city}</span>
+            {greeting}, <span className="text-glow">{data.city}</span>
           </h1>
         </motion.div>
 
@@ -77,29 +98,42 @@ export const WeatherDashboard: React.FC = () => {
           <form onSubmit={handleSearch} className="relative flex-1 md:w-80">
             <Input 
               placeholder="Search city..." 
-              className="glass border-none h-12 pl-10 text-white placeholder:text-white/40 focus-visible:ring-1 focus-visible:ring-primary rounded-full"
+              className="glass border-none h-12 pl-12 text-white placeholder:text-white/40 focus-visible:ring-1 focus-visible:ring-primary rounded-full"
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
             />
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-white/40" />
+            <Button 
+              type="submit" 
+              variant="ghost" 
+              size="icon" 
+              className="absolute left-1 top-1/2 -translate-y-1/2 h-10 w-10 text-white/40 hover:text-white hover:bg-transparent"
+            >
+              <Search className="h-5 w-5" />
+            </Button>
           </form>
-          <Button size="icon" className="h-12 w-12 rounded-full glass hover:bg-white/20">
+          <Button 
+            onClick={handleLocate}
+            size="icon" 
+            className="h-12 w-12 rounded-full glass hover:bg-white/20"
+          >
             <MapPin className="h-5 w-5 text-white" />
           </Button>
-          <Button size="icon" className="h-12 w-12 rounded-full glass hover:bg-white/20">
+          <Button 
+            onClick={handleFavorite}
+            size="icon" 
+            className="h-12 w-12 rounded-full glass hover:bg-white/20"
+          >
             <Heart className="h-5 w-5 text-white" />
           </Button>
         </div>
       </header>
 
       <main className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left Column - Hero */}
         <div className="lg:col-span-8 space-y-6">
           <CurrentWeather data={data} loading={loading} />
           <Forecasts data={data} />
         </div>
 
-        {/* Right Column - Metrics & AI */}
         <div className="lg:col-span-4 space-y-6">
           <SmartAdvisor weather={data} />
           <MetricsGrid data={data} />
