@@ -11,11 +11,11 @@ import { SkyAssistant } from './SkyAssistant';
 import { Search, MapPin, Loader2, Sparkles, Heart } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useToast } from '@/hooks/use-toast';
 
 export const WeatherDashboard: React.FC = () => {
-  const { data, loading, searchCity } = useWeather();
+  const { data, loading, error, searchCity } = useWeather();
   const [searchValue, setSearchValue] = useState('');
   const [greeting, setGreeting] = useState<string>('Hello');
   const { toast } = useToast();
@@ -28,15 +28,23 @@ export const WeatherDashboard: React.FC = () => {
     else setGreeting("Good Night");
   }, []);
 
+  // Handle errors from the weather hook
+  useEffect(() => {
+    if (error) {
+      toast({
+        variant: "destructive",
+        title: "Search Failed",
+        description: error,
+      });
+    }
+  }, [error, toast]);
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (searchValue.trim()) {
-      searchCity(searchValue.trim());
+    const city = searchValue.trim();
+    if (city) {
+      searchCity(city);
       setSearchValue('');
-      toast({
-        title: "Updating SkySense",
-        description: `Searching for weather in ${searchValue}...`,
-      });
     }
   };
 
@@ -45,18 +53,21 @@ export const WeatherDashboard: React.FC = () => {
       title: "Locating...",
       description: "Detecting your current location.",
     });
-    // Toggle between some popular cities for demo
+    // Toggle between popular cities for demo
     const nextCity = data?.city === 'London' ? 'New York' : 'London';
     searchCity(nextCity);
   };
 
   const handleFavorite = () => {
-    toast({
-      title: "Added to Favorites",
-      description: `${data?.city} has been added to your favorites.`,
-    });
+    if (data) {
+      toast({
+        title: "Added to Favorites",
+        description: `${data.city} has been added to your favorites.`,
+      });
+    }
   };
 
+  // If we have no data yet and we are loading, show the initial splash
   if (!data && loading) {
     return (
       <div className="h-screen w-full flex items-center justify-center bg-[#171B1D]">
@@ -75,7 +86,24 @@ export const WeatherDashboard: React.FC = () => {
     );
   }
 
-  if (!data) return null;
+  // If data failed to load initially (no city found at all)
+  if (!data) {
+    return (
+      <div className="h-screen w-full flex flex-col items-center justify-center bg-[#171B1D] p-8 text-center">
+        <h2 className="text-2xl font-bold text-white mb-4">Oops! Weather data unavailable.</h2>
+        <p className="text-white/60 mb-8 max-w-md">We couldn't load the default weather data. Please search for a city to get started.</p>
+        <form onSubmit={handleSearch} className="relative w-full max-w-md">
+          <Input 
+            placeholder="Search any city..." 
+            className="glass border-none h-14 pl-12 text-white placeholder:text-white/40 focus-visible:ring-1 focus-visible:ring-primary rounded-full"
+            value={searchValue}
+            onChange={(e) => setSearchValue(e.target.value)}
+          />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-white/40" />
+        </form>
+      </div>
+    );
+  }
 
   return (
     <div className="relative min-h-screen w-full p-4 md:p-8 lg:p-12 transition-all duration-1000">

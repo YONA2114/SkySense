@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect, useCallback } from 'react';
@@ -43,22 +42,31 @@ export function useWeather() {
 
   const fetchWeather = useCallback(async (targetCity: string) => {
     if (!API_KEY) {
-      setError("API Key is missing.");
+      setError("Weather API key is missing. Please check your configuration.");
       setLoading(false);
       return;
     }
 
     setLoading(true);
+    // Don't clear error immediately to avoid flicker if it's the same error, 
+    // but clear it before a new attempt.
     setError(null);
 
     try {
       // 1. Fetch Current Weather
       const currentRes = await fetch(
-        `https://api.openweathermap.org/data/2.5/weather?q=${targetCity}&units=metric&appid=${API_KEY}`
+        `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(targetCity)}&units=metric&appid=${API_KEY}`
       );
-      if (!currentRes.ok) throw new Error("City not found");
-      const currentData = await currentRes.json();
+      
+      if (currentRes.status === 404) {
+        throw new Error(`City "${targetCity}" not found. Please try another location.`);
+      }
+      
+      if (!currentRes.ok) {
+        throw new Error("Unable to reach weather services at the moment.");
+      }
 
+      const currentData = await currentRes.json();
       const { lat, lon } = currentData.coord;
 
       // 2. Fetch Forecast & Pollution in parallel
@@ -67,6 +75,10 @@ export function useWeather() {
         fetch(`https://api.openweathermap.org/data/2.5/air_pollution?lat=${lat}&lon=${lon}&appid=${API_KEY}`)
       ]);
 
+      if (!forecastRes.ok || !pollutionRes.ok) {
+        throw new Error("Partial weather data received. Some features may be limited.");
+      }
+
       const forecastData = await forecastRes.json();
       const pollutionData = await pollutionRes.json();
 
@@ -74,10 +86,10 @@ export function useWeather() {
       const hourly = forecastData.list.slice(0, 8).map((item: any) => ({
         time: new Date(item.dt * 1000).toLocaleTimeString([], { hour: 'numeric', hour12: true }),
         temp: Math.round(item.main.temp),
-        icon: item.weather[0].main.toLowerCase() // Simple mapping for icon names used in ForecastIcon
+        icon: item.weather[0].main.toLowerCase()
       }));
 
-      // Process Daily (grouping 3-hour chunks into days)
+      // Process Daily
       const dailyMap = new Map();
       forecastData.list.forEach((item: any) => {
         const date = new Date(item.dt * 1000).toLocaleDateString([], { weekday: 'short' });
@@ -95,6 +107,7 @@ export function useWeather() {
           dayData.low = Math.min(dayData.low, item.main.temp);
         }
       });
+      
       const daily = Array.from(dailyMap.values()).slice(0, 7).map(d => ({
         ...d,
         high: Math.round(d.high),
@@ -108,20 +121,20 @@ export function useWeather() {
         condition: mapCondition(currentData.weather[0].main, currentData.weather[0].icon),
         feelsLike: Math.round(currentData.main.feels_like),
         humidity: currentData.main.humidity,
-        windSpeed: Math.round(currentData.wind.speed * 3.6), // Convert m/s to km/h
-        uvIndex: 0, // UV index not available in basic free endpoints easily, defaulting
+        windSpeed: Math.round(currentData.wind.speed * 3.6),
+        uvIndex: 0,
         visibility: currentData.visibility / 1000,
-        airQuality: pollutionData.list[0].main.aqi * 20, // Simple mapping AQI 1-5 to a 0-100 scale for Progress bar
+        airQuality: pollutionData.list[0].main.aqi * 20,
         sunrise: new Date(currentData.sys.sunrise * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         sunset: new Date(currentData.sys.sunset * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        rainProbability: currentData.rain ? (currentData.rain['1h'] || 0) * 10 : 0, // Approximate rain chance
+        rainProbability: currentData.rain ? (currentData.rain['1h'] || 0) * 10 : 0,
         hourly,
         daily
       };
 
       setData(result);
     } catch (err: any) {
-      console.error(err);
+      // Use standard error message if it's a known error we threw
       setError(err.message || "Failed to fetch weather data.");
     } finally {
       setLoading(false);
@@ -133,8 +146,9 @@ export function useWeather() {
   }, [city, fetchWeather]);
 
   const searchCity = (newCity: string) => {
-    if (newCity.trim()) {
-      setCity(newCity.trim());
+    const trimmedCity = newCity.trim();
+    if (trimmedCity && trimmedCity.toLowerCase() !== city.toLowerCase()) {
+      setCity(trimmedCity);
     }
   };
 
