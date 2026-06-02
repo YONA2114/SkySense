@@ -17,6 +17,7 @@ export type SkyAssistantOutput = z.infer<typeof SkyAssistantOutputSchema>;
 
 /**
  * A general-purpose SkySense Assistant powered by DeepSeek.
+ * Optimized for reliability and clean JSON output.
  */
 export async function skyAssistant(input: SkyAssistantInput): Promise<SkyAssistantOutput> {
   if (!process.env.DEEPSEEK_API_KEY) {
@@ -30,33 +31,44 @@ export async function skyAssistant(input: SkyAssistantInput): Promise<SkyAssista
         {
           role: "system",
           content: `You are the SkySense Virtual Assistant, a friendly and knowledgeable weather expert. 
-          Your goal is to help users with their questions, provide interesting weather facts, or just have a pleasant conversation.
-          Maintain a premium, cinematic tone.
-          IMPORTANT: You MUST return a JSON object with a single key "reply".`
+          Maintain a premium, cinematic, and professional tone.
+          
+          CRITICAL: Your entire response MUST be a valid JSON object with exactly one key "reply". 
+          Do not include any text before or after the JSON.
+          Example: {"reply": "The weather today is wonderful!"}`
         },
         {
           role: "user",
-          content: `User Message: ${input.message}${input.context ? `\nCurrent Context: ${input.context}` : ''}`
+          content: `User Message: ${input.message}${input.context ? `\nContext: ${input.context}` : ''}`
         }
       ],
+      // Use standard completion with JSON-like instructions if the model doesn't support json_object mode consistently
       response_format: { type: 'json_object' }
     });
 
     const content = completion.choices[0].message.content;
-    if (!content) throw new Error("No response from DeepSeek");
+    if (!content) throw new Error("No response from AI engine");
     
     try {
-      return JSON.parse(content) as SkyAssistantOutput;
+      // Attempt to parse the JSON response
+      const parsed = JSON.parse(content);
+      return { reply: parsed.reply || content };
     } catch (parseError) {
-      // Fallback if JSON mode fails but text is returned
-      return { reply: content };
+      // If parsing fails, return the raw content if it looks like a reply
+      return { reply: content.length > 0 ? content : "I apologize, I'm processing that information right now." };
     }
   } catch (error: any) {
-    console.error("SkyAssistant Error:", error);
-    return { 
-      reply: error?.message?.includes('401') 
-        ? "Authentication failed. Please verify your DeepSeek API key." 
-        : "I'm sorry, I'm having trouble connecting to my weather centers right now. Please try again in a moment!" 
-    };
+    // Log error internally for debugging (standard dev overlay handles this)
+    console.error("SkyAssistant Connection Error:", error);
+    
+    // Provide a more helpful failure message
+    if (error?.status === 401) {
+      return { reply: "My authentication with the weather center failed. Please verify the API key." };
+    }
+    if (error?.status === 429) {
+      return { reply: "I'm a bit overwhelmed with requests right now. Could you try asking me again in a few seconds?" };
+    }
+    
+    return { reply: "I'm having a bit of trouble syncing with my atmospheric sensors. Let me try to refresh my data—could you ask again?" };
   }
 }

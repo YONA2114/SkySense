@@ -25,11 +25,17 @@ export type SmartOutfitAdvisorOutput = z.infer<typeof SmartOutfitAdvisorOutputSc
 
 /**
  * Smart Outfit & Activity Advisor powered by DeepSeek.
+ * Optimized for cinematic weather intelligence.
  */
 export async function smartOutfitAdvisor(input: SmartOutfitAdvisorInput): Promise<SmartOutfitAdvisorOutput> {
+  const fallback = { 
+    clothingRecommendation: "Dress comfortably for the current local conditions.",
+    activityWarning: "Standard caution is advised for outdoor activities." 
+  };
+
   if (!process.env.DEEPSEEK_API_KEY) {
     return { 
-      clothingRecommendation: "Please configure your DeepSeek API key.",
+      clothingRecommendation: "Please configure your DeepSeek API key to enable AI outfit advice.",
       activityWarning: "AI analysis is currently offline." 
     };
   }
@@ -40,35 +46,34 @@ export async function smartOutfitAdvisor(input: SmartOutfitAdvisorInput): Promis
       messages: [
         {
           role: "system",
-          content: `You are a Smart Outfit & Activity Advisor for the SkySense weather app. 
-          Your goal is to provide personalized clothing recommendations and activity warnings based on current weather.
-          Be helpful, concise, and provide actionable advice.
-          IMPORTANT: You MUST return a JSON object with keys "clothingRecommendation" and "activityWarning".`
+          content: `You are a cinematic Smart Outfit & Activity Advisor for SkySense. 
+          Provide stylish, specific clothing advice and health/safety activity warnings.
+          
+          CRITICAL: Your response MUST be a valid JSON object with exactly two keys: "clothingRecommendation" and "activityWarning".
+          Example: {"clothingRecommendation": "A light trench coat...", "activityWarning": "High UV levels detected..."}`
         },
         {
           role: "user",
-          content: `Location: ${input.location}
-          Temperature: ${input.temperature}°C (Feels like: ${input.feelsLikeTemperature}°C)
-          Condition: ${input.weatherCondition}
-          Humidity: ${input.humidity}%
-          Wind: ${input.windSpeed} km/h
-          UV: ${input.uvIndex}
-          Rain Prob: ${input.rainProbability}%
-          ${input.airQualityIndex ? `AQI: ${input.airQualityIndex}` : ''}`
+          content: `Weather Report for ${input.location}:
+          - Temp: ${input.temperature}°C (Feels like ${input.feelsLikeTemperature}°C)
+          - Condition: ${input.weatherCondition}
+          - Humidity: ${input.humidity}%, Wind: ${input.windSpeed}km/h
+          - UV: ${input.uvIndex}, Rain: ${input.rainProbability}%`
         }
       ],
       response_format: { type: 'json_object' }
     });
 
     const content = completion.choices[0].message.content;
-    if (!content) throw new Error("No response from DeepSeek");
+    if (!content) throw new Error("Empty response from AI engine");
 
-    return JSON.parse(content) as SmartOutfitAdvisorOutput;
-  } catch (error) {
-    console.error("SmartOutfitAdvisor Error:", error);
-    return { 
-      clothingRecommendation: "Check your local conditions for the best clothing choice.",
-      activityWarning: "Be careful when heading outdoors. AI analysis is temporarily unavailable."
+    const parsed = JSON.parse(content);
+    return {
+      clothingRecommendation: parsed.clothingRecommendation || fallback.clothingRecommendation,
+      activityWarning: parsed.activityWarning || fallback.activityWarning
     };
+  } catch (error) {
+    console.error("SmartOutfitAdvisor Connection Error:", error);
+    return fallback;
   }
 }
