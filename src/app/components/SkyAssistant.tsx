@@ -45,7 +45,10 @@ export const SkyAssistant: React.FC<{ currentCity?: string }> = ({ currentCity }
       });
       setMessages(prev => [...prev, { role: 'assistant', content: result.reply }]);
     } catch (err) {
-      setMessages(prev => [...prev, { role: 'assistant', content: "I'm sorry, I'm having trouble connecting right now. Please try again later." }]);
+      setMessages(prev => [...prev, { 
+        role: 'assistant', 
+        content: "I'm sorry, I'm currently experiencing high demand and couldn't process that. Please try again in a moment." 
+      }]);
     } finally {
       setIsLoading(false);
     }

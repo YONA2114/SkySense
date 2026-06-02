@@ -4,16 +4,18 @@ import React, { useState, useEffect } from 'react';
 import { smartOutfitAdvisor, SmartOutfitAdvisorOutput } from '@/ai/flows/smart-outfit-advisor';
 import { WeatherData } from '../lib/weather-types';
 import { GlassCard } from './GlassCard';
-import { Sparkles, Shirt, Activity, Info, Loader2 } from 'lucide-react';
+import { Sparkles, Shirt, Activity, Info, Loader2, AlertCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export const SmartAdvisor: React.FC<{ weather: WeatherData }> = ({ weather }) => {
   const [advice, setAdvice] = useState<SmartOutfitAdvisorOutput | null>(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<boolean>(false);
 
   useEffect(() => {
     async function getAdvice() {
       setLoading(true);
+      setError(false);
       try {
         const result = await smartOutfitAdvisor({
           temperature: weather.temperature,
@@ -28,6 +30,7 @@ export const SmartAdvisor: React.FC<{ weather: WeatherData }> = ({ weather }) =>
         setAdvice(result);
       } catch (err) {
         console.error("Failed to get AI advice:", err);
+        setError(true);
       } finally {
         setLoading(false);
       }
@@ -56,6 +59,16 @@ export const SmartAdvisor: React.FC<{ weather: WeatherData }> = ({ weather }) =>
           >
             <Loader2 className="h-8 w-8 text-primary animate-spin" />
             <p className="text-xs text-white/40 uppercase tracking-widest">Reasoning...</p>
+          </motion.div>
+        ) : error ? (
+          <motion.div
+            key="error"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="flex flex-col items-center justify-center h-32 gap-2 text-center"
+          >
+            <AlertCircle className="h-8 w-8 text-red-400/50" />
+            <p className="text-sm text-white/40">Advisor is temporarily offline due to high demand.</p>
           </motion.div>
         ) : advice ? (
           <motion.div 
