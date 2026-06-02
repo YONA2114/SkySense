@@ -27,6 +27,13 @@ export type SmartOutfitAdvisorOutput = z.infer<typeof SmartOutfitAdvisorOutputSc
  * Smart Outfit & Activity Advisor powered by DeepSeek.
  */
 export async function smartOutfitAdvisor(input: SmartOutfitAdvisorInput): Promise<SmartOutfitAdvisorOutput> {
+  if (!process.env.DEEPSEEK_API_KEY) {
+    return { 
+      clothingRecommendation: "Please configure your DeepSeek API key.",
+      activityWarning: "AI analysis is currently offline." 
+    };
+  }
+
   try {
     const completion = await deepseek.chat.completions.create({
       model: "deepseek-chat",
@@ -36,7 +43,7 @@ export async function smartOutfitAdvisor(input: SmartOutfitAdvisorInput): Promis
           content: `You are a Smart Outfit & Activity Advisor for the SkySense weather app. 
           Your goal is to provide personalized clothing recommendations and activity warnings based on current weather.
           Be helpful, concise, and provide actionable advice.
-          ALWAYS respond in JSON format: { "clothingRecommendation": "...", "activityWarning": "..." }`
+          IMPORTANT: You MUST return a JSON object with keys "clothingRecommendation" and "activityWarning".`
         },
         {
           role: "user",
@@ -61,7 +68,7 @@ export async function smartOutfitAdvisor(input: SmartOutfitAdvisorInput): Promis
     console.error("SmartOutfitAdvisor Error:", error);
     return { 
       clothingRecommendation: "Check your local conditions for the best clothing choice.",
-      activityWarning: "Be careful when heading outdoors."
+      activityWarning: "Be careful when heading outdoors. AI analysis is temporarily unavailable."
     };
   }
 }
