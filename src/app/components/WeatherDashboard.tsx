@@ -7,6 +7,7 @@ import { CurrentWeather } from './CurrentWeather';
 import { Forecasts } from './Forecasts';
 import { MetricsGrid } from './MetricsGrid';
 import { SmartAdvisor } from './SmartAdvisor';
+import { SkyAssistant } from './SkyAssistant';
 import { Search, MapPin, Loader2, Sparkles, Heart } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -104,6 +105,8 @@ export const WeatherDashboard: React.FC = () => {
           <MetricsGrid data={data} />
         </div>
       </main>
+
+      <SkyAssistant currentCity={data.city} />
 
       <footer className="max-w-7xl mx-auto mt-12 py-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-4 text-white/40 text-sm">
         <p>&copy; 2024 SkySense. Atmospheric Data Oracle.</p>
