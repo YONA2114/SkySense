@@ -1,78 +1,66 @@
 "use client"
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { WeatherData, WeatherCondition } from '../lib/weather-types';
 
-const MOCK_DATA: Record<string, WeatherData> = {
-  'Mumbai': {
-    city: 'Mumbai',
-    country: 'IN',
-    temperature: 32,
-    condition: 'Sunny',
-    feelsLike: 35,
-    humidity: 65,
-    windSpeed: 12,
-    uvIndex: 9,
-    visibility: 10,
-    airQuality: 42,
-    sunrise: '06:15 AM',
-    sunset: '06:45 PM',
-    rainProbability: 5,
-    hourly: [
-      { time: '12 PM', temp: 32, icon: 'sun' },
-      { time: '1 PM', temp: 33, icon: 'sun' },
-      { time: '2 PM', temp: 34, icon: 'sun' },
-      { time: '3 PM', temp: 33, icon: 'sun' },
-      { time: '4 PM', temp: 32, icon: 'sun' },
-      { time: '5 PM', temp: 30, icon: 'cloud-sun' },
-      { time: '6 PM', temp: 28, icon: 'cloud-sun' },
-      { time: '7 PM', temp: 26, icon: 'moon' },
-    ],
-    daily: [
-      { day: 'Mon', high: 34, low: 26, condition: 'Sunny', icon: 'sun' },
-      { day: 'Tue', high: 33, low: 25, condition: 'Sunny', icon: 'sun' },
-      { day: 'Wed', high: 32, low: 26, condition: 'Cloudy', icon: 'cloud' },
-      { day: 'Thu', high: 31, low: 24, condition: 'Rainy', icon: 'cloud-rain' },
-      { day: 'Fri', high: 30, low: 23, condition: 'Thunderstorm', icon: 'cloud-lightning' },
-      { day: 'Sat', high: 32, low: 25, condition: 'Sunny', icon: 'sun' },
-      { day: 'Sun', high: 33, low: 26, condition: 'Sunny', icon: 'sun' },
-    ]
-  },
-  'London': {
-    city: 'London',
-    country: 'UK',
-    temperature: 12,
-    condition: 'Rainy',
-    feelsLike: 10,
-    humidity: 85,
-    windSpeed: 25,
-    uvIndex: 2,
-    visibility: 5,
-    airQuality: 15,
-    sunrise: '07:30 AM',
-    sunset: '04:20 PM',
-    rainProbability: 90,
-    hourly: [
-      { time: '12 PM', temp: 12, icon: 'cloud-rain' },
-      { time: '1 PM', temp: 11, icon: 'cloud-rain' },
-      { time: '2 PM', temp: 11, icon: 'cloud-rain' },
-      { time: '3 PM', temp: 10, icon: 'cloud-rain' },
-      { time: '4 PM', temp: 9, icon: 'cloud' },
-      { time: '5 PM', temp: 8, icon: 'cloud' },
-      { time: '6 PM', temp: 8, icon: 'moon' },
-      { time: '7 PM', temp: 7, icon: 'moon' },
-    ],
-    daily: [
-      { day: 'Mon', high: 12, low: 7, condition: 'Rainy', icon: 'cloud-rain' },
-      { day: 'Tue', high: 11, low: 6, condition: 'Rainy', icon: 'cloud-rain' },
-      { day: 'Wed', high: 9, low: 4, condition: 'Snow', icon: 'cloud-snow' },
-      { day: 'Thu', high: 8, low: 3, condition: 'Snow', icon: 'cloud-snow' },
-      { day: 'Fri', high: 10, low: 5, condition: 'Cloudy', icon: 'cloud' },
-      { day: 'Sat', high: 12, low: 6, condition: 'Sunny', icon: 'sun' },
-      { day: 'Sun', high: 13, low: 7, condition: 'Cloudy', icon: 'cloud' },
-    ]
+const CONDITIONS: WeatherCondition[] = ['Sunny', 'Rainy', 'Thunderstorm', 'Snow', 'Cloudy', 'Night Clear', 'Fog'];
+
+// Helper to generate consistent mock data based on city name
+function generateWeatherData(city: string): WeatherData {
+  const normalizedCity = city.trim().toLowerCase();
+  
+  // Simple deterministic hash based on city name
+  let hash = 0;
+  for (let i = 0; i < normalizedCity.length; i++) {
+    hash = normalizedCity.charCodeAt(i) + ((hash << 5) - hash);
   }
-};
+  const absHash = Math.abs(hash);
+
+  // Derive weather values from hash
+  const temp = (absHash % 30) + (absHash % 2 === 0 ? 5 : -5); // Range -5 to 35
+  const conditionIndex = absHash % CONDITIONS.length;
+  const condition = CONDITIONS[conditionIndex];
+  
+  // Deterministic daily and hourly trends
+  const hourly = Array.from({ length: 8 }).map((_, i) => {
+    const hourlyTemp = temp + Math.floor(Math.sin(i) * 4);
+    const icons = ['sun', 'cloud', 'cloud-rain', 'cloud-lightning', 'cloud-snow', 'moon', 'cloud-sun'];
+    return {
+      time: `${(12 + i) % 12 || 12} ${i + 12 >= 12 && i + 12 < 24 ? 'PM' : 'AM'}`,
+      temp: hourlyTemp,
+      icon: icons[(absHash + i) % icons.length]
+    };
+  });
+
+  const daily = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, i) => {
+    const dailyCondition = CONDITIONS[(conditionIndex + i) % CONDITIONS.length];
+    return {
+      day,
+      high: temp + (absHash % 5) + 2,
+      low: temp - (absHash % 5) - 2,
+      condition: dailyCondition,
+      icon: dailyCondition.toLowerCase().replace(' ', '-')
+    };
+  });
+
+  return {
+    city: city.charAt(0).toUpperCase() + city.slice(1),
+    country: (absHash % 2 === 0 ? 'International' : 'Regional'),
+    temperature: temp,
+    condition: condition,
+    feelsLike: temp + (absHash % 4) - 2,
+    humidity: (absHash % 50) + 40,
+    windSpeed: (absHash % 30) + 2,
+    uvIndex: (absHash % 11),
+    visibility: (absHash % 15) + 5,
+    airQuality: (absHash % 120) + 10,
+    sunrise: '06:15 AM',
+    sunset: '07:30 PM',
+    rainProbability: (condition === 'Rainy' || condition === 'Thunderstorm') ? (absHash % 40) + 60 : (absHash % 30),
+    hourly,
+    daily
+  };
+}
 
 export function useWeather() {
   const [data, setData] = useState<WeatherData | null>(null);
@@ -80,24 +68,31 @@ export function useWeather() {
   const [error, setError] = useState<string | null>(null);
   const [city, setCity] = useState('Mumbai');
 
-  useEffect(() => {
-    async function fetchWeather() {
-      setLoading(true);
-      setError(null);
-      
-      // Simulate API call
-      setTimeout(() => {
-        const result = MOCK_DATA[city] || MOCK_DATA['Mumbai'];
+  const fetchWeather = useCallback(async (targetCity: string) => {
+    setLoading(true);
+    setError(null);
+    
+    // Simulate network delay for a more realistic feel
+    setTimeout(() => {
+      try {
+        const result = generateWeatherData(targetCity);
         setData(result);
         setLoading(false);
-      }, 1200);
-    }
+      } catch (err) {
+        setError("Failed to fetch weather data.");
+        setLoading(false);
+      }
+    }, 800);
+  }, []);
 
-    fetchWeather();
-  }, [city]);
+  useEffect(() => {
+    fetchWeather(city);
+  }, [city, fetchWeather]);
 
   const searchCity = (newCity: string) => {
-    setCity(newCity);
+    if (newCity.trim()) {
+      setCity(newCity.trim());
+    }
   };
 
   return { data, loading, error, searchCity };

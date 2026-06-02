@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -12,7 +11,7 @@ import { SkyAssistant } from './SkyAssistant';
 import { Search, MapPin, Loader2, Sparkles, Heart } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useToast } from '@/hooks/use-toast';
 
 export const WeatherDashboard: React.FC = () => {
@@ -22,7 +21,6 @@ export const WeatherDashboard: React.FC = () => {
   const { toast } = useToast();
 
   useEffect(() => {
-    // Resolve hydration mismatch for time-based greeting
     const hour = new Date().getHours();
     if (hour < 12) setGreeting("Good Morning");
     else if (hour < 17) setGreeting("Good Afternoon");
@@ -35,6 +33,10 @@ export const WeatherDashboard: React.FC = () => {
     if (searchValue.trim()) {
       searchCity(searchValue.trim());
       setSearchValue('');
+      toast({
+        title: "Updating SkySense",
+        description: `Searching for weather in ${searchValue}...`,
+      });
     }
   };
 
@@ -43,8 +45,8 @@ export const WeatherDashboard: React.FC = () => {
       title: "Locating...",
       description: "Detecting your current location.",
     });
-    // For demo: search for London if current is Mumbai and vice versa
-    const nextCity = data?.city === 'Mumbai' ? 'London' : 'Mumbai';
+    // Toggle between some popular cities for demo
+    const nextCity = data?.city === 'London' ? 'New York' : 'London';
     searchCity(nextCity);
   };
 
@@ -97,7 +99,7 @@ export const WeatherDashboard: React.FC = () => {
         <div className="flex items-center gap-3 w-full md:w-auto">
           <form onSubmit={handleSearch} className="relative flex-1 md:w-80">
             <Input 
-              placeholder="Search city..." 
+              placeholder="Search any city..." 
               className="glass border-none h-12 pl-12 text-white placeholder:text-white/40 focus-visible:ring-1 focus-visible:ring-primary rounded-full"
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
@@ -128,7 +130,7 @@ export const WeatherDashboard: React.FC = () => {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <main className={`max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 transition-all duration-500 ${loading ? 'opacity-50 blur-[2px] pointer-events-none' : 'opacity-100 blur-0'}`}>
         <div className="lg:col-span-8 space-y-6">
           <CurrentWeather data={data} loading={loading} />
           <Forecasts data={data} />
@@ -139,6 +141,12 @@ export const WeatherDashboard: React.FC = () => {
           <MetricsGrid data={data} />
         </div>
       </main>
+
+      {loading && (
+        <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50">
+          <Loader2 className="h-12 w-12 text-primary animate-spin" />
+        </div>
+      )}
 
       <SkyAssistant currentCity={data.city} />
 
