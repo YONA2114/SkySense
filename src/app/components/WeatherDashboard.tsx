@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState } from 'react';
-import { useWeather } from '../hooks/use-weather';
+import { useWeather } from '@/app/hooks/use-weather';
 import { AtmosphericBackground } from './AtmosphericBackground';
 import { CurrentWeather } from './CurrentWeather';
 import { Forecasts } from './Forecasts';
