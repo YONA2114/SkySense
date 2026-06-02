@@ -3,36 +3,13 @@
 import { useState, useEffect, useCallback } from 'react';
 import { WeatherData, WeatherCondition } from '../lib/weather-types';
 
-const API_KEY = process.env.NEXT_PUBLIC_OPENWEATHER_API_KEY;
-
-function mapCondition(main: string, icon: string): WeatherCondition {
-  const isNight = icon.includes('n');
-  switch (main) {
-    case 'Clear':
-      return isNight ? 'Night Clear' : 'Sunny';
-    case 'Rain':
-    case 'Drizzle':
-      return 'Rainy';
-    case 'Thunderstorm':
-      return 'Thunderstorm';
-    case 'Snow':
-      return 'Snow';
-    case 'Clouds':
-      return 'Cloudy';
-    case 'Mist':
-    case 'Smoke':
-    case 'Haze':
-    case 'Dust':
-    case 'Fog':
-    case 'Sand':
-    case 'Ash':
-    case 'Squall':
-    case 'Tornado':
-      return 'Fog';
-    default:
-      return 'Sunny';
-  }
-}
+const mockCities: Record<string, Partial<WeatherData>> = {
+  'mumbai': { temperature: 32, condition: 'Sunny', humidity: 65, windSpeed: 12, city: 'Mumbai', country: 'IN' },
+  'london': { temperature: 14, condition: 'Rainy', humidity: 80, windSpeed: 20, city: 'London', country: 'GB' },
+  'new york': { temperature: 22, condition: 'Cloudy', humidity: 55, windSpeed: 15, city: 'New York', country: 'US' },
+  'tokyo': { temperature: 18, condition: 'Night Clear', humidity: 60, windSpeed: 10, city: 'Tokyo', country: 'JP' },
+  'paris': { temperature: 16, condition: 'Fog', humidity: 85, windSpeed: 8, city: 'Paris', country: 'FR' },
+};
 
 export function useWeather() {
   const [data, setData] = useState<WeatherData | null>(null);
@@ -41,101 +18,57 @@ export function useWeather() {
   const [city, setCity] = useState('Mumbai');
 
   const fetchWeather = useCallback(async (targetCity: string) => {
-    if (!API_KEY) {
-      setError("Weather API key is missing. Please check your configuration.");
-      setLoading(false);
-      return;
-    }
-
     setLoading(true);
-    // Don't clear error immediately to avoid flicker if it's the same error, 
-    // but clear it before a new attempt.
     setError(null);
 
+    // Simulate network latency for cinematic feel
+    await new Promise(resolve => setTimeout(resolve, 1000));
+
     try {
-      // 1. Fetch Current Weather
-      const currentRes = await fetch(
-        `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(targetCity)}&units=metric&appid=${API_KEY}`
-      );
+      const searchKey = targetCity.toLowerCase();
+      const mockBase = mockCities[searchKey] || {
+        temperature: Math.floor(Math.random() * 15) + 15,
+        condition: ['Sunny', 'Cloudy', 'Rainy', 'Fog', 'Thunderstorm', 'Snow'][Math.floor(Math.random() * 6)] as WeatherCondition,
+        humidity: Math.floor(Math.random() * 40) + 40,
+        windSpeed: Math.floor(Math.random() * 25) + 5,
+        city: targetCity.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '),
+        country: 'Global'
+      };
+
+      const now = new Date();
       
-      if (currentRes.status === 404) {
-        throw new Error(`City "${targetCity}" not found. Please try another location.`);
-      }
-      
-      if (!currentRes.ok) {
-        throw new Error("Unable to reach weather services at the moment.");
-      }
-
-      const currentData = await currentRes.json();
-      const { lat, lon } = currentData.coord;
-
-      // 2. Fetch Forecast & Pollution in parallel
-      const [forecastRes, pollutionRes] = await Promise.all([
-        fetch(`https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&units=metric&appid=${API_KEY}`),
-        fetch(`https://api.openweathermap.org/data/2.5/air_pollution?lat=${lat}&lon=${lon}&appid=${API_KEY}`)
-      ]);
-
-      if (!forecastRes.ok || !pollutionRes.ok) {
-        throw new Error("Partial weather data received. Some features may be limited.");
-      }
-
-      const forecastData = await forecastRes.json();
-      const pollutionData = await pollutionRes.json();
-
-      // Process Hourly (next 8 data points, every 3 hours)
-      const hourly = forecastData.list.slice(0, 8).map((item: any) => ({
-        time: new Date(item.dt * 1000).toLocaleTimeString([], { hour: 'numeric', hour12: true }),
-        temp: Math.round(item.main.temp),
-        icon: item.weather[0].main.toLowerCase()
-      }));
-
-      // Process Daily
-      const dailyMap = new Map();
-      forecastData.list.forEach((item: any) => {
-        const date = new Date(item.dt * 1000).toLocaleDateString([], { weekday: 'short' });
-        if (!dailyMap.has(date)) {
-          dailyMap.set(date, {
-            day: date,
-            high: item.main.temp,
-            low: item.main.temp,
-            condition: mapCondition(item.weather[0].main, item.weather[0].icon),
-            icon: item.weather[0].icon
-          });
-        } else {
-          const dayData = dailyMap.get(date);
-          dayData.high = Math.max(dayData.high, item.main.temp);
-          dayData.low = Math.min(dayData.low, item.main.temp);
-        }
-      });
-      
-      const daily = Array.from(dailyMap.values()).slice(0, 7).map(d => ({
-        ...d,
-        high: Math.round(d.high),
-        low: Math.round(d.low)
-      }));
-
       const result: WeatherData = {
-        city: currentData.name,
-        country: currentData.sys.country,
-        temperature: Math.round(currentData.main.temp),
-        condition: mapCondition(currentData.weather[0].main, currentData.weather[0].icon),
-        feelsLike: Math.round(currentData.main.feels_like),
-        humidity: currentData.main.humidity,
-        windSpeed: Math.round(currentData.wind.speed * 3.6),
-        uvIndex: 0,
-        visibility: currentData.visibility / 1000,
-        airQuality: pollutionData.list[0].main.aqi * 20,
-        sunrise: new Date(currentData.sys.sunrise * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        sunset: new Date(currentData.sys.sunset * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        rainProbability: currentData.rain ? (currentData.rain['1h'] || 0) * 10 : 0,
-        hourly,
-        daily
+        city: mockBase.city || targetCity,
+        country: mockBase.country || 'Unknown',
+        temperature: mockBase.temperature || 25,
+        condition: mockBase.condition || 'Sunny',
+        feelsLike: (mockBase.temperature || 25) - 2,
+        humidity: mockBase.humidity || 50,
+        windSpeed: mockBase.windSpeed || 15,
+        uvIndex: Math.floor(Math.random() * 8) + 1,
+        visibility: mockBase.condition === 'Fog' ? 2 : 10,
+        airQuality: Math.floor(Math.random() * 60) + 20,
+        sunrise: '06:12 AM',
+        sunset: '06:48 PM',
+        rainProbability: mockBase.condition === 'Rainy' ? 88 : mockBase.condition === 'Thunderstorm' ? 95 : 5,
+        hourly: Array.from({ length: 8 }).map((_, i) => ({
+          time: new Date(now.getTime() + i * 3600000).toLocaleTimeString([], { hour: 'numeric', hour12: true }),
+          temp: (mockBase.temperature || 25) + Math.floor(Math.random() * 4) - 2,
+          icon: (mockBase.condition || 'Sunny').toLowerCase().includes('rain') ? 'cloud-rain' : 
+                (mockBase.condition || 'Sunny').toLowerCase().includes('sunny') ? 'sun' : 'cloud'
+        })),
+        daily: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => ({
+          day,
+          high: (mockBase.temperature || 25) + Math.floor(Math.random() * 5),
+          low: (mockBase.temperature || 25) - Math.floor(Math.random() * 5),
+          condition: mockBase.condition || 'Sunny',
+          icon: (mockBase.condition || 'Sunny').toLowerCase()
+        }))
       };
 
       setData(result);
-    } catch (err: any) {
-      // Use standard error message if it's a known error we threw
-      setError(err.message || "Failed to fetch weather data.");
+    } catch (err) {
+      setError("Failed to sync atmospheric data.");
     } finally {
       setLoading(false);
     }
@@ -146,10 +79,8 @@ export function useWeather() {
   }, [city, fetchWeather]);
 
   const searchCity = (newCity: string) => {
-    const trimmedCity = newCity.trim();
-    if (trimmedCity && trimmedCity.toLowerCase() !== city.toLowerCase()) {
-      setCity(trimmedCity);
-    }
+    const trimmed = newCity.trim();
+    if (trimmed) setCity(trimmed);
   };
 
   return { data, loading, error, searchCity };
