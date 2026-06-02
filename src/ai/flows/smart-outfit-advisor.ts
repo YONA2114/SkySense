@@ -1,6 +1,7 @@
+
 'use server';
 /**
- * @fileOverview A Smart Outfit & Activity Advisor AI agent.
+ * @fileOverview A Smart Outfit & Activity Advisor AI agent powered by DeepSeek.
  *
  * - smartOutfitAdvisor - A function that provides personalized clothing recommendations and activity warnings.
  * - SmartOutfitAdvisorInput - The input type for the smartOutfitAdvisor function.
@@ -35,6 +36,7 @@ export async function smartOutfitAdvisor(input: SmartOutfitAdvisorInput): Promis
 
 const prompt = ai.definePrompt({
   name: 'smartOutfitAdvisorPrompt',
+  model: 'openai/deepseek-chat',
   input: {schema: SmartOutfitAdvisorInputSchema},
   output: {schema: SmartOutfitAdvisorOutputSchema},
   prompt: `You are a Smart Outfit & Activity Advisor for the SkySense weather app. Your goal is to provide users with personalized clothing recommendations and activity warnings based on current weather conditions. Be helpful, concise, and provide actionable advice.

@@ -1,6 +1,7 @@
+
 'use server';
 /**
- * @fileOverview A general-purpose SkySense Assistant AI agent.
+ * @fileOverview A general-purpose SkySense Assistant AI agent powered by DeepSeek.
  *
  * - skyAssistant - A function that handles general queries and greetings.
  * - SkyAssistantInput - The input type for the skyAssistant function.
@@ -27,6 +28,7 @@ export async function skyAssistant(input: SkyAssistantInput): Promise<SkyAssista
 
 const prompt = ai.definePrompt({
   name: 'skyAssistantPrompt',
+  model: 'openai/deepseek-chat',
   input: {schema: SkyAssistantInputSchema},
   output: {schema: SkyAssistantOutputSchema},
   prompt: `You are the SkySense Virtual Assistant, a friendly and knowledgeable weather expert. 
