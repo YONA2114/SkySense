@@ -44,9 +44,16 @@ export function useWeather() {
       );
       const wData = await weatherRes.json();
 
+      // 3. Air Quality Data - Fetch current AQI (Keyless API)
+      const aqiRes = await fetch(
+        `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${latitude}&longitude=${longitude}&current=european_aqi`
+      );
+      const aqiData = await aqiRes.json();
+
       const current = wData.current;
       const daily = wData.daily;
       const hourly = wData.hourly;
+      const airQualityValue = aqiData.current?.european_aqi || 25;
 
       const result: WeatherData = {
         city: name,
@@ -58,7 +65,7 @@ export function useWeather() {
         windSpeed: Math.round(current.wind_speed_10m),
         uvIndex: daily.uv_index_max[0],
         visibility: Math.round(current.visibility / 1000), // convert to km
-        airQuality: 25, // Open-Meteo requires separate API for AQI, defaulting to safe value
+        airQuality: airQualityValue,
         sunrise: new Date(daily.sunrise[0]).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         sunset: new Date(daily.sunset[0]).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         rainProbability: daily.precipitation_probability_max[0],
