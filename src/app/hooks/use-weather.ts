@@ -1,65 +1,38 @@
+
 "use client"
 
 import { useState, useEffect, useCallback } from 'react';
 import { WeatherData, WeatherCondition } from '../lib/weather-types';
 
-const CONDITIONS: WeatherCondition[] = ['Sunny', 'Rainy', 'Thunderstorm', 'Snow', 'Cloudy', 'Night Clear', 'Fog'];
+const API_KEY = process.env.NEXT_PUBLIC_OPENWEATHER_API_KEY;
 
-// Helper to generate consistent mock data based on city name
-function generateWeatherData(city: string): WeatherData {
-  const normalizedCity = city.trim().toLowerCase();
-  
-  // Simple deterministic hash based on city name
-  let hash = 0;
-  for (let i = 0; i < normalizedCity.length; i++) {
-    hash = normalizedCity.charCodeAt(i) + ((hash << 5) - hash);
+function mapCondition(main: string, icon: string): WeatherCondition {
+  const isNight = icon.includes('n');
+  switch (main) {
+    case 'Clear':
+      return isNight ? 'Night Clear' : 'Sunny';
+    case 'Rain':
+    case 'Drizzle':
+      return 'Rainy';
+    case 'Thunderstorm':
+      return 'Thunderstorm';
+    case 'Snow':
+      return 'Snow';
+    case 'Clouds':
+      return 'Cloudy';
+    case 'Mist':
+    case 'Smoke':
+    case 'Haze':
+    case 'Dust':
+    case 'Fog':
+    case 'Sand':
+    case 'Ash':
+    case 'Squall':
+    case 'Tornado':
+      return 'Fog';
+    default:
+      return 'Sunny';
   }
-  const absHash = Math.abs(hash);
-
-  // Derive weather values from hash
-  const temp = (absHash % 30) + (absHash % 2 === 0 ? 5 : -5); // Range -5 to 35
-  const conditionIndex = absHash % CONDITIONS.length;
-  const condition = CONDITIONS[conditionIndex];
-  
-  // Deterministic daily and hourly trends
-  const hourly = Array.from({ length: 8 }).map((_, i) => {
-    const hourlyTemp = temp + Math.floor(Math.sin(i) * 4);
-    const icons = ['sun', 'cloud', 'cloud-rain', 'cloud-lightning', 'cloud-snow', 'moon', 'cloud-sun'];
-    return {
-      time: `${(12 + i) % 12 || 12} ${i + 12 >= 12 && i + 12 < 24 ? 'PM' : 'AM'}`,
-      temp: hourlyTemp,
-      icon: icons[(absHash + i) % icons.length]
-    };
-  });
-
-  const daily = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, i) => {
-    const dailyCondition = CONDITIONS[(conditionIndex + i) % CONDITIONS.length];
-    return {
-      day,
-      high: temp + (absHash % 5) + 2,
-      low: temp - (absHash % 5) - 2,
-      condition: dailyCondition,
-      icon: dailyCondition.toLowerCase().replace(' ', '-')
-    };
-  });
-
-  return {
-    city: city.charAt(0).toUpperCase() + city.slice(1),
-    country: (absHash % 2 === 0 ? 'International' : 'Regional'),
-    temperature: temp,
-    condition: condition,
-    feelsLike: temp + (absHash % 4) - 2,
-    humidity: (absHash % 50) + 40,
-    windSpeed: (absHash % 30) + 2,
-    uvIndex: (absHash % 11),
-    visibility: (absHash % 15) + 5,
-    airQuality: (absHash % 120) + 10,
-    sunrise: '06:15 AM',
-    sunset: '07:30 PM',
-    rainProbability: (condition === 'Rainy' || condition === 'Thunderstorm') ? (absHash % 40) + 60 : (absHash % 30),
-    hourly,
-    daily
-  };
 }
 
 export function useWeather() {
@@ -69,20 +42,90 @@ export function useWeather() {
   const [city, setCity] = useState('Mumbai');
 
   const fetchWeather = useCallback(async (targetCity: string) => {
+    if (!API_KEY) {
+      setError("API Key is missing.");
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     setError(null);
-    
-    // Simulate network delay for a more realistic feel
-    setTimeout(() => {
-      try {
-        const result = generateWeatherData(targetCity);
-        setData(result);
-        setLoading(false);
-      } catch (err) {
-        setError("Failed to fetch weather data.");
-        setLoading(false);
-      }
-    }, 800);
+
+    try {
+      // 1. Fetch Current Weather
+      const currentRes = await fetch(
+        `https://api.openweathermap.org/data/2.5/weather?q=${targetCity}&units=metric&appid=${API_KEY}`
+      );
+      if (!currentRes.ok) throw new Error("City not found");
+      const currentData = await currentRes.json();
+
+      const { lat, lon } = currentData.coord;
+
+      // 2. Fetch Forecast & Pollution in parallel
+      const [forecastRes, pollutionRes] = await Promise.all([
+        fetch(`https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&units=metric&appid=${API_KEY}`),
+        fetch(`https://api.openweathermap.org/data/2.5/air_pollution?lat=${lat}&lon=${lon}&appid=${API_KEY}`)
+      ]);
+
+      const forecastData = await forecastRes.json();
+      const pollutionData = await pollutionRes.json();
+
+      // Process Hourly (next 8 data points, every 3 hours)
+      const hourly = forecastData.list.slice(0, 8).map((item: any) => ({
+        time: new Date(item.dt * 1000).toLocaleTimeString([], { hour: 'numeric', hour12: true }),
+        temp: Math.round(item.main.temp),
+        icon: item.weather[0].main.toLowerCase() // Simple mapping for icon names used in ForecastIcon
+      }));
+
+      // Process Daily (grouping 3-hour chunks into days)
+      const dailyMap = new Map();
+      forecastData.list.forEach((item: any) => {
+        const date = new Date(item.dt * 1000).toLocaleDateString([], { weekday: 'short' });
+        if (!dailyMap.has(date)) {
+          dailyMap.set(date, {
+            day: date,
+            high: item.main.temp,
+            low: item.main.temp,
+            condition: mapCondition(item.weather[0].main, item.weather[0].icon),
+            icon: item.weather[0].icon
+          });
+        } else {
+          const dayData = dailyMap.get(date);
+          dayData.high = Math.max(dayData.high, item.main.temp);
+          dayData.low = Math.min(dayData.low, item.main.temp);
+        }
+      });
+      const daily = Array.from(dailyMap.values()).slice(0, 7).map(d => ({
+        ...d,
+        high: Math.round(d.high),
+        low: Math.round(d.low)
+      }));
+
+      const result: WeatherData = {
+        city: currentData.name,
+        country: currentData.sys.country,
+        temperature: Math.round(currentData.main.temp),
+        condition: mapCondition(currentData.weather[0].main, currentData.weather[0].icon),
+        feelsLike: Math.round(currentData.main.feels_like),
+        humidity: currentData.main.humidity,
+        windSpeed: Math.round(currentData.wind.speed * 3.6), // Convert m/s to km/h
+        uvIndex: 0, // UV index not available in basic free endpoints easily, defaulting
+        visibility: currentData.visibility / 1000,
+        airQuality: pollutionData.list[0].main.aqi * 20, // Simple mapping AQI 1-5 to a 0-100 scale for Progress bar
+        sunrise: new Date(currentData.sys.sunrise * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        sunset: new Date(currentData.sys.sunset * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        rainProbability: currentData.rain ? (currentData.rain['1h'] || 0) * 10 : 0, // Approximate rain chance
+        hourly,
+        daily
+      };
+
+      setData(result);
+    } catch (err: any) {
+      console.error(err);
+      setError(err.message || "Failed to fetch weather data.");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
