@@ -25,7 +25,6 @@ export const CurrentWeather: React.FC<{ data: WeatherData, loading: boolean }> =
   useEffect(() => {
     const updateClock = () => {
       const now = new Date();
-      // Format time using the city's local timezone
       const timeStr = now.toLocaleTimeString('en-US', { 
         hour: '2-digit', 
         minute: '2-digit',
@@ -43,7 +42,7 @@ export const CurrentWeather: React.FC<{ data: WeatherData, loading: boolean }> =
     };
 
     updateClock();
-    const interval = setInterval(updateClock, 10000); // Update every 10 seconds for better precision
+    const interval = setInterval(updateClock, 10000);
     return () => clearInterval(interval);
   }, [data.timezone]);
 
@@ -56,9 +55,14 @@ export const CurrentWeather: React.FC<{ data: WeatherData, loading: boolean }> =
       <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-end w-full h-full gap-8">
         <div className="space-y-4">
           <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ type: "spring", stiffness: 100 }}
+            initial={{ opacity: 0, scale: 0.9, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ 
+              type: "spring", 
+              stiffness: 80, 
+              damping: 15,
+              delay: 0.2
+            }}
             className="flex items-center gap-4"
           >
             <span className="text-9xl font-bold tracking-tighter text-glow">
@@ -70,7 +74,12 @@ export const CurrentWeather: React.FC<{ data: WeatherData, loading: boolean }> =
             </div>
           </motion.div>
 
-          <div className="flex flex-wrap gap-4 pt-4">
+          <motion.div 
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4, duration: 0.8 }}
+            className="flex flex-wrap gap-4 pt-4"
+          >
             <div className="glass px-4 py-2 rounded-full flex items-center gap-2">
               <Wind className="h-4 w-4 text-accent" />
               <span className="text-sm font-medium">{data.windSpeed} km/h Wind</span>
@@ -83,14 +92,19 @@ export const CurrentWeather: React.FC<{ data: WeatherData, loading: boolean }> =
               <Sun className="h-4 w-4 text-yellow-400" />
               <span className="text-sm font-medium">UV {data.uvIndex} High</span>
             </div>
-          </div>
+          </motion.div>
         </div>
 
-        <div className="w-full md:w-auto md:text-right space-y-1">
+        <motion.div 
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.5, duration: 1 }}
+          className="w-full md:w-auto md:text-right space-y-1"
+        >
           <p className="text-white/40 uppercase tracking-widest text-xs font-bold">Local Time</p>
           <p className="text-3xl font-medium">{time}</p>
           <p className="text-white/60">{date}</p>
-        </div>
+        </motion.div>
       </div>
     </GlassCard>
   );

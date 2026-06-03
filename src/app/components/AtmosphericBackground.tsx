@@ -12,7 +12,7 @@ export const AtmosphericBackground: React.FC<AtmosphericBackgroundProps> = ({ co
   const gradient = useMemo(() => {
     switch (condition) {
       case 'Sunny': return 'from-[#48ADE0] via-[#5FBBE8] to-[#FFB75E]';
-      case 'Rainy': return 'from-[#1a2a6c] via-[#b21f1f] to-[#fdbb2d] opacity-80 mix-blend-multiply'; // Overriden by darker tones
+      case 'Rainy': return 'from-[#1a2a6c] via-[#b21f1f] to-[#fdbb2d] opacity-80 mix-blend-multiply'; 
       case 'Thunderstorm': return 'from-[#0F2027] via-[#203A43] to-[#2C5364]';
       case 'Snow': return 'from-[#E0EAFC] to-[#CFDEF3]';
       case 'Cloudy': return 'from-[#3E5151] to-[#DECBA4]';
@@ -22,7 +22,6 @@ export const AtmosphericBackground: React.FC<AtmosphericBackgroundProps> = ({ co
     }
   }, [condition]);
 
-  // Generate rain drops or snowflakes
   const Particles = () => {
     if (condition === 'Rainy' || condition === 'Thunderstorm') {
       return (
@@ -91,18 +90,17 @@ export const AtmosphericBackground: React.FC<AtmosphericBackgroundProps> = ({ co
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 1.5, ease: "easeInOut" }}
+          transition={{ duration: 2.5, ease: [0.4, 0, 0.2, 1] }}
           className={`absolute inset-0 bg-gradient-to-br ${gradient}`}
         />
       </AnimatePresence>
 
-      {/* Atmospheric Overlays */}
       <div className="absolute inset-0 bg-black/20 pointer-events-none" />
       
       {condition === 'Sunny' && (
         <motion.div 
           animate={{ rotate: 360 }}
-          transition={{ duration: 50, repeat: Infinity, ease: "linear" }}
+          transition={{ duration: 60, repeat: Infinity, ease: "linear" }}
           className="absolute -top-20 -right-20 w-[400px] h-[400px] bg-yellow-400/20 blur-[100px] rounded-full" 
         />
       )}
@@ -110,7 +108,7 @@ export const AtmosphericBackground: React.FC<AtmosphericBackgroundProps> = ({ co
       {condition === 'Thunderstorm' && (
         <motion.div
           animate={{ opacity: [0, 0.8, 0, 0.4, 0] }}
-          transition={{ duration: 4, repeat: Infinity, times: [0, 0.1, 0.2, 0.3, 1] }}
+          transition={{ duration: 4, repeat: Infinity, times: [0, 0.1, 0.2, 0.3, 1], ease: "easeInOut" }}
           className="absolute inset-0 bg-white/10 pointer-events-none"
         />
       )}
@@ -121,7 +119,6 @@ export const AtmosphericBackground: React.FC<AtmosphericBackgroundProps> = ({ co
 
       <Particles />
 
-      {/* Cinematic Fog/Cloud Layers */}
       <div className="absolute bottom-0 left-0 right-0 h-1/2 bg-gradient-to-t from-background to-transparent opacity-60" />
     </div>
   );
