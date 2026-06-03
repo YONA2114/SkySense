@@ -44,7 +44,7 @@ export function useWeather() {
       const geoData = await geoRes.json();
 
       if (!geoData.results || geoData.results.length === 0) {
-        throw new Error(`Location "${targetCity}" not found in atmospheric records.`);
+        throw new Error(`We couldn't find "${targetCity}" in our atmospheric records. Please check the spelling and try again.`);
       }
 
       const { latitude, longitude, name, country } = geoData.results[0];
@@ -60,7 +60,7 @@ export function useWeather() {
       ]);
 
       if (!weatherRes.ok || !aqiRes.ok) {
-        throw new Error("Atmospheric synchronization failed.");
+        throw new Error("Atmospheric synchronization failed. The weather servers are currently unreachable.");
       }
 
       const w = await weatherRes.json();
@@ -106,7 +106,7 @@ export function useWeather() {
       setData(result);
     } catch (err: any) {
       console.error(err);
-      setError(err.message || "Failed to sync atmospheric data.");
+      setError(err.message || "An unexpected atmospheric disturbance occurred.");
     } finally {
       setLoading(false);
     }

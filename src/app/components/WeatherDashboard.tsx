@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -8,10 +9,10 @@ import { Forecasts } from './Forecasts';
 import { MetricsGrid } from './MetricsGrid';
 import { SmartAdvisor } from './SmartAdvisor';
 import { SkyAssistant } from './SkyAssistant';
-import { Search, MapPin, Loader2, Sparkles, Heart } from 'lucide-react';
+import { Search, MapPin, Loader2, Sparkles, Heart, AlertCircle } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useToast } from '@/hooks/use-toast';
 
 export const WeatherDashboard: React.FC = () => {
@@ -28,16 +29,16 @@ export const WeatherDashboard: React.FC = () => {
     else setGreeting("Good Night");
   }, []);
 
-  // Handle errors from the weather hook
+  // Handle errors from the weather hook with a toast
   useEffect(() => {
-    if (error) {
+    if (error && data) {
       toast({
         variant: "destructive",
-        title: "Search Failed",
+        title: "Search Error",
         description: error,
       });
     }
-  }, [error, toast]);
+  }, [error, data, toast]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -86,24 +87,44 @@ export const WeatherDashboard: React.FC = () => {
     );
   }
 
-  // If data failed to load initially (no city found at all)
-  if (!data) {
+  // Error screen if no data is available (initial load failure or city not found when no data existed)
+  if (!data && error) {
     return (
       <div className="h-screen w-full flex flex-col items-center justify-center bg-[#171B1D] p-8 text-center">
-        <h2 className="text-2xl font-bold text-white mb-4">Oops! Weather data unavailable.</h2>
-        <p className="text-white/60 mb-8 max-w-md">We couldn't load the default weather data. Please search for a city to get started.</p>
-        <form onSubmit={handleSearch} className="relative w-full max-w-md">
-          <Input 
-            placeholder="Search any city..." 
-            className="glass border-none h-14 pl-12 text-white placeholder:text-white/40 focus-visible:ring-1 focus-visible:ring-primary rounded-full"
-            value={searchValue}
-            onChange={(e) => setSearchValue(e.target.value)}
-          />
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-white/40" />
-        </form>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="max-w-md w-full glass p-10 rounded-[2.5rem] border-red-500/20"
+        >
+          <div className="bg-red-500/10 h-16 w-16 rounded-full flex items-center justify-center mx-auto mb-6">
+            <AlertCircle className="h-8 w-8 text-red-500" />
+          </div>
+          <h2 className="text-2xl font-bold text-white mb-2">Location Not Found</h2>
+          <p className="text-white/60 mb-8 leading-relaxed">{error}</p>
+          <form onSubmit={handleSearch} className="relative w-full">
+            <Input 
+              placeholder="Try another city (e.g., Tokyo, Paris)..." 
+              className="glass border-none h-14 pl-12 text-white placeholder:text-white/40 focus-visible:ring-1 focus-visible:ring-primary rounded-full"
+              value={searchValue}
+              onChange={(e) => setSearchValue(e.target.value)}
+              autoFocus
+            />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-white/40" />
+          </form>
+          <Button 
+            variant="link" 
+            className="mt-6 text-primary hover:text-primary/80"
+            onClick={() => searchCity('Mumbai')}
+          >
+            Back to default location
+          </Button>
+        </motion.div>
       </div>
     );
   }
+
+  // Default state if data is missing but no specific error (should rarely happen)
+  if (!data) return null;
 
   return (
     <div className="relative min-h-screen w-full p-4 md:p-8 lg:p-12 transition-all duration-1000">
@@ -170,11 +191,19 @@ export const WeatherDashboard: React.FC = () => {
         </div>
       </main>
 
-      {loading && (
-        <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50">
-          <Loader2 className="h-12 w-12 text-primary animate-spin" />
-        </div>
-      )}
+      <AnimatePresence>
+        {loading && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 flex flex-col items-center gap-2"
+          >
+            <Loader2 className="h-12 w-12 text-primary animate-spin shadow-primary/20" />
+            <p className="text-xs font-bold text-primary uppercase tracking-widest">Updating...</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <SkyAssistant currentCity={data.city} />
 
