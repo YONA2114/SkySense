@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 
 export const NightGalaxy: React.FC = () => {
   return (
-    <div className="absolute inset-0 bg-gradient-to-br from-[#000428] via-[#004e92] to-[#1a2a6c] transition-all duration-[3000ms] ease-in-out">
+    <div className="absolute inset-0 bg-gradient-to-br from-[#000428] via-[#004e92] to-[#1a2a6c] transition-all duration-1000 ease-in-out">
       {/* Nebula Glows */}
       <div className="absolute top-1/4 left-1/4 w-[90vw] h-[90vh] bg-purple-600/10 blur-[220px] rounded-full animate-pulse-slow" />
       <div className="absolute bottom-1/4 right-1/4 w-[80vw] h-[80vh] bg-blue-600/10 blur-[220px] rounded-full animate-pulse-slow" style={{ animationDelay: '3s' }} />

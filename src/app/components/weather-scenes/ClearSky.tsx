@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 
 export const ClearSky: React.FC<{ cloudCover: number }> = ({ cloudCover }) => {
   return (
-    <div className="absolute inset-0 bg-gradient-to-br from-[#48ADE0] via-[#5FBBE8] to-[#FFB75E] transition-all duration-[3000ms] ease-in-out">
+    <div className="absolute inset-0 bg-gradient-to-br from-[#48ADE0] via-[#5FBBE8] to-[#FFB75E] transition-all duration-1000 ease-in-out">
       {/* Sunlight Glow */}
       <div className="absolute -top-40 -right-40 w-[800px] h-[800px] bg-white/20 blur-[200px] rounded-full" />
 
