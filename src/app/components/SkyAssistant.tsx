@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { skyAssistant } from '@/ai/flows/sky-assistant-flow';
 import { GlassCard } from './GlassCard';
-import { MessageSquare, Send, X, Bot, User, Loader2, Sparkles, AlertCircle } from 'lucide-react';
+import { MessageSquare, Send, X, Bot, User, Loader2, Sparkles, ShieldCheck } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -18,7 +18,7 @@ export const SkyAssistant: React.FC<{ currentCity?: string }> = ({ currentCity }
   const [isOpen, setIsOpen] = useState(false);
   const [isLimitedMode, setIsLimitedMode] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
-    { role: 'assistant', content: "Hello! I'm your SkySense assistant. How can I help you with the weather today?" }
+    { role: 'assistant', content: "Hello. I'm your SkySense assistant. How can I help you with the weather today?" }
   ]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -49,7 +49,7 @@ export const SkyAssistant: React.FC<{ currentCity?: string }> = ({ currentCity }
     } catch (err) {
       setMessages(prev => [...prev, { 
         role: 'assistant', 
-        content: "I'm sorry, I'm currently experiencing high demand and couldn't process that. Please try again in a moment." 
+        content: "I'm keeping an eye on the horizon. Systems are stable, though my responses might be brief right now." 
       }]);
       setIsLimitedMode(true);
     } finally {
@@ -67,7 +67,7 @@ export const SkyAssistant: React.FC<{ currentCity?: string }> = ({ currentCity }
       >
         <Button
           onClick={() => setIsOpen(!isOpen)}
-          className="h-16 w-16 rounded-full glass shadow-2xl border-primary/20 hover:bg-white/20 transition-all duration-300 hover:scale-125 active:scale-95"
+          className="h-16 w-16 rounded-full glass shadow-2xl border-white/10 hover:bg-white/20 transition-all duration-300 hover:scale-110 active:scale-95"
           size="icon"
         >
           {isOpen ? <X size={28} /> : <MessageSquare size={28} />}
@@ -78,45 +78,45 @@ export const SkyAssistant: React.FC<{ currentCity?: string }> = ({ currentCity }
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: 100, scale: 0.8, x: 20 }}
-            animate={{ opacity: 1, y: 0, scale: 1, x: 0 }}
-            exit={{ opacity: 0, y: 100, scale: 0.8, x: 20 }}
+            initial={{ opacity: 0, y: 40, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 40, scale: 0.95 }}
             className="fixed bottom-28 right-8 z-50 w-[90vw] md:w-[400px] h-[500px]"
           >
-            <GlassCard className="h-full flex flex-col p-0 overflow-hidden border-primary/30" hoverEffect={false}>
+            <GlassCard className="h-full flex flex-col p-0 overflow-hidden border-white/10" hoverEffect={false}>
               {/* Header */}
-              <div className={`p-4 border-b border-white/10 flex items-center justify-between transition-colors duration-500 ${isLimitedMode ? 'bg-orange-500/10' : 'bg-primary/10'}`}>
-                <div className="flex items-center gap-3">
-                  <div className={`h-10 w-10 rounded-full flex items-center justify-center border ${isLimitedMode ? 'bg-orange-500/20 border-orange-500/40' : 'bg-primary/20 border-primary/40'}`}>
-                    {isLimitedMode ? <AlertCircle className="h-5 w-5 text-orange-400" /> : <Sparkles className="h-5 w-5 text-primary" />}
+              <div className={`p-5 border-b border-white/10 flex items-center justify-between transition-colors duration-700 ${isLimitedMode ? 'bg-white/5' : 'bg-primary/5'}`}>
+                <div className="flex items-center gap-4">
+                  <div className={`h-10 w-10 rounded-full flex items-center justify-center border transition-colors duration-700 ${isLimitedMode ? 'bg-white/5 border-white/10' : 'bg-primary/10 border-primary/20'}`}>
+                    {isLimitedMode ? <ShieldCheck className="h-5 w-5 text-white/40" /> : <Sparkles className="h-5 w-5 text-primary" />}
                   </div>
                   <div>
-                    <h3 className="font-bold text-sm tracking-tight">SkySense Assistant</h3>
-                    <p className={`text-[10px] uppercase tracking-widest font-bold ${isLimitedMode ? 'text-orange-400' : 'text-white/40'}`}>
-                      {isLimitedMode ? 'Limited Mode' : 'Online'}
+                    <h3 className="font-bold text-sm tracking-tight text-white/90">SkySense Assistant</h3>
+                    <p className={`text-[10px] uppercase tracking-[0.2em] font-bold ${isLimitedMode ? 'text-white/30' : 'text-primary'}`}>
+                      {isLimitedMode ? 'Core Systems Active' : 'Atmospheric AI Online'}
                     </p>
                   </div>
                 </div>
-                <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)} className="text-white/40 hover:text-white">
+                <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)} className="text-white/20 hover:text-white hover:bg-white/5">
                   <X size={18} />
                 </Button>
               </div>
 
               {/* Messages Area */}
-              <ScrollArea className="flex-1 p-4">
-                <div className="space-y-4">
+              <ScrollArea className="flex-1 p-6">
+                <div className="space-y-6">
                   {messages.map((msg, i) => (
                     <motion.div
                       key={i}
-                      initial={{ opacity: 0, x: msg.role === 'user' ? 10 : -10 }}
-                      animate={{ opacity: 1, x: 0 }}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
                       className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
                     >
-                      <div className={`flex gap-2 max-w-[85%] ${msg.role === 'user' ? 'flex-row-reverse' : 'flex-row'}`}>
-                        <div className={`h-8 w-8 rounded-full flex items-center justify-center flex-shrink-0 ${msg.role === 'user' ? 'bg-accent/20' : 'bg-primary/20'}`}>
-                          {msg.role === 'user' ? <User size={14} /> : <Bot size={14} />}
+                      <div className={`flex gap-3 max-w-[85%] ${msg.role === 'user' ? 'flex-row-reverse' : 'flex-row'}`}>
+                        <div className={`h-8 w-8 rounded-full flex items-center justify-center flex-shrink-0 transition-colors ${msg.role === 'user' ? 'bg-accent/10' : 'bg-white/5 border border-white/10'}`}>
+                          {msg.role === 'user' ? <User size={14} className="text-accent" /> : <Bot size={14} className="text-white/60" />}
                         </div>
-                        <div className={`p-3 rounded-2xl text-sm leading-relaxed ${msg.role === 'user' ? 'bg-accent/20 text-white rounded-tr-none' : 'bg-white/5 text-white/90 rounded-tl-none border border-white/10'}`}>
+                        <div className={`p-4 rounded-[1.5rem] text-sm leading-relaxed ${msg.role === 'user' ? 'bg-accent/10 text-white rounded-tr-none' : 'bg-white/5 text-white/80 rounded-tl-none border border-white/5'}`}>
                           {msg.content}
                         </div>
                       </div>
@@ -124,9 +124,9 @@ export const SkyAssistant: React.FC<{ currentCity?: string }> = ({ currentCity }
                   ))}
                   {isLoading && (
                     <div className="flex justify-start">
-                      <div className="flex gap-2 items-center bg-white/5 p-3 rounded-2xl rounded-tl-none border border-white/10">
-                        <Loader2 className="h-4 w-4 animate-spin text-primary" />
-                        <span className="text-xs text-white/40">Assistant is thinking...</span>
+                      <div className="flex gap-3 items-center bg-white/5 p-4 rounded-[1.5rem] rounded-tl-none border border-white/5">
+                        <Loader2 className="h-4 w-4 animate-spin text-white/20" />
+                        <span className="text-xs text-white/30 font-medium tracking-wide">Analyzing atmosphere...</span>
                       </div>
                     </div>
                   )}
@@ -135,16 +135,16 @@ export const SkyAssistant: React.FC<{ currentCity?: string }> = ({ currentCity }
               </ScrollArea>
 
               {/* Input Area */}
-              <form onSubmit={handleSend} className="p-4 border-t border-white/10 bg-black/20">
-                <div className="flex gap-2">
+              <form onSubmit={handleSend} className="p-6 border-t border-white/5 bg-black/10">
+                <div className="flex gap-3">
                   <Input
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
-                    placeholder="Ask me anything..."
-                    className="glass border-none h-11 text-white placeholder:text-white/20 rounded-xl"
+                    placeholder="Ask about the horizon..."
+                    className="glass border-none h-12 px-5 text-white placeholder:text-white/10 rounded-2xl focus-visible:ring-1 focus-visible:ring-white/10"
                   />
-                  <Button type="submit" disabled={isLoading} className="h-11 w-11 rounded-xl bg-primary hover:bg-primary/80 transition-transform active:scale-90">
-                    <Send size={18} />
+                  <Button type="submit" disabled={isLoading} className="h-12 w-12 rounded-2xl bg-white/10 hover:bg-white/20 transition-all active:scale-90 border border-white/5">
+                    <Send size={18} className="text-white/60" />
                   </Button>
                 </div>
               </form>

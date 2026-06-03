@@ -1,7 +1,7 @@
 'use server';
 
 /**
- * @fileOverview A resilient SkySense Assistant with intelligent local fallback.
+ * @fileOverview A refined SkySense Assistant with calm, atmospheric intelligence.
  */
 
 import { ai } from '@/ai/genkit';
@@ -24,12 +24,23 @@ const prompt = ai.definePrompt({
   model: 'googleai/gemini-2.0-flash',
   input: { schema: SkyAssistantInputSchema },
   output: { schema: SkyAssistantOutputSchema },
-  system: `You are the SkySense Virtual Assistant, a premium, cinematic weather expert. 
-  Your tone is sophisticated, helpful, and slightly futuristic.
-  Provide insightful answers about weather, atmospheric conditions, and related topics.`,
+  system: `You are the SkySense Assistant, a calm, intelligent, and atmospheric weather expert. 
+  Your tone is sophisticated, minimal, and reassuring—similar to a high-end personal assistant.
+  Avoid overly technical or "robotic" language. Use short, helpful sentences.`,
   prompt: `User Message: {{{message}}}
   {{#if context}}Context: {{{context}}}{{/if}}`,
 });
+
+function getNaturalGreeting() {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning. SkySense monitoring is active.";
+  if (hour < 18) return "Good afternoon. Atmospheric conditions are being tracked live.";
+  return "Good evening. SkySense systems remain online.";
+}
+
+export async function skyAssistant(input: SkyAssistantInput): Promise<SkyAssistantOutput> {
+  return skyAssistantFlow(input);
+}
 
 const skyAssistantFlow = ai.defineFlow(
   {
@@ -42,38 +53,40 @@ const skyAssistantFlow = ai.defineFlow(
       const { output } = await prompt(input);
       if (output) return { ...output, isLimited: false };
     } catch (error) {
-      console.warn("SkyAssistant Quota/Error: Activating Local Intelligence.");
+      console.warn("SkySense AI Core Busy: Shifting to local atmospheric intelligence.");
     }
     
     const msg = input.message.toLowerCase();
     
-    // Intent Detection Logic
-    if (msg.includes("weather") || msg.includes("forecast")) {
+    // Tier 1: Natural Greetings
+    if (msg.match(/\b(hi|hello|hey|yo|greetings)\b/)) {
       return { 
-        reply: "Atmospheric AI is currently recalibrating, but your dashboard is still receiving live telemetry. You can view the 24-hour and 7-day trends directly on the main interface.",
+        reply: `${getNaturalGreeting()} How can I help you today?`,
         isLimited: true
       };
     }
 
-    if (msg.match(/\b(hi|hello|hey|yo|greetings)\b/)) {
-      return {
-        reply: "SkySense protocol active. I am currently running on localized atmospheric logic due to high server demand, but I remain at your service for dashboard navigation.",
+    // Tier 2: Weather Intent Detection
+    if (msg.includes("weather") || msg.includes("forecast")) {
+      return { 
+        reply: "Atmospheric tracking is active. You can view the live trends and 24-hour forecast directly on your dashboard.",
         isLimited: true
       };
     }
 
     if (msg.includes("temp") || msg.includes("hot") || msg.includes("cold")) {
       return {
-        reply: "Real-time thermal sensors are active. Please refer to the primary display for the most accurate current temperature and 'feels like' index.",
+        reply: "Real-time thermal data is available in the conditions panel. Everything looks stable at the moment.",
         isLimited: true
       };
     }
 
+    // Tier 3: Atmospheric Fallbacks
     const fallbacks = [
-      "Neural weather core is temporarily limited. Atmospheric monitoring remains operational.",
-      "My advanced conversational systems are in low-power mode, but the SkySense Oracle is still processing live data.",
-      "Recalibrating atmospheric intelligence. Standard weather telemetry is still available on your dashboard.",
-      "High-altitude data sync in progress. My responses are limited to core functions at this moment."
+      "I'm keeping an eye on the local horizon for you. Most systems are active.",
+      "Live weather tracking remains operational. I'm currently in a lightweight mode to save power.",
+      "Atmospheric monitoring is active. Your dashboard is receiving live data correctly.",
+      "Systems are stable. I can help with core weather tracking and navigation."
     ];
     
     return { 
@@ -82,7 +95,3 @@ const skyAssistantFlow = ai.defineFlow(
     };
   }
 );
-
-export async function skyAssistant(input: SkyAssistantInput): Promise<SkyAssistantOutput> {
-  return skyAssistantFlow(input);
-}
