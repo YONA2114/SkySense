@@ -10,7 +10,6 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import { googleAI } from '@genkit-ai/google-genai';
 
 const SmartOutfitAdvisorInputSchema = z.object({
   temperature: z.number().describe('The current temperature in Celsius.'),
@@ -32,7 +31,7 @@ export type SmartOutfitAdvisorOutput = z.infer<typeof SmartOutfitAdvisorOutputSc
 
 const prompt = ai.definePrompt({
   name: 'smartOutfitAdvisorPrompt',
-  model: googleAI('gemini-2.0-flash'),
+  model: 'googleai/gemini-2.0-flash',
   input: { schema: SmartOutfitAdvisorInputSchema },
   output: { schema: SmartOutfitAdvisorOutputSchema },
   system: `You are the SkySense AI Smart Advisor. You provide stylish, specific clothing advice and activity safety warnings based on weather data.

@@ -10,7 +10,6 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import { googleAI } from '@genkit-ai/google-genai';
 
 const SkyAssistantInputSchema = z.object({
   message: z.string().describe('The message from the user.'),
@@ -25,7 +24,7 @@ export type SkyAssistantOutput = z.infer<typeof SkyAssistantOutputSchema>;
 
 const prompt = ai.definePrompt({
   name: 'skyAssistantPrompt',
-  model: googleAI('gemini-2.0-flash'),
+  model: 'googleai/gemini-2.0-flash',
   input: { schema: SkyAssistantInputSchema },
   output: { schema: SkyAssistantOutputSchema },
   system: `You are the SkySense Virtual Assistant, a premium, cinematic weather expert. 
