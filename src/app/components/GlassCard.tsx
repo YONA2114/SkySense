@@ -19,25 +19,25 @@ export const GlassCard: React.FC<GlassCardProps> = ({
 }) => {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30, scale: 0.98 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
+      initial={{ opacity: 0, y: 40, scale: 0.96, filter: 'blur(10px)' }}
+      animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
       transition={{ 
-        duration: 1.8, 
+        duration: 2.5, 
         delay, 
         ease: [0.16, 1, 0.3, 1] 
       }}
       whileHover={hoverEffect ? { 
-        y: -8, 
-        scale: 1.015,
-        backgroundColor: "rgba(255, 255, 255, 0.12)",
+        y: -15, 
+        scale: 1.025,
+        backgroundColor: "rgba(255, 255, 255, 0.15)",
         transition: { 
           type: "spring",
-          stiffness: 100,
-          damping: 20
+          stiffness: 70,
+          damping: 30
         }
       } : {}}
       className={cn(
-        "glass rounded-[2rem] p-6 text-white overflow-hidden transition-colors duration-700",
+        "glass rounded-[3rem] p-8 text-white overflow-hidden transition-colors duration-1000",
         className
       )}
     >

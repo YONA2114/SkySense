@@ -50,63 +50,59 @@ export const CurrentWeather: React.FC<{ data: WeatherData, loading: boolean }> =
   }, [data.timezone]);
 
   return (
-    <GlassCard className="relative overflow-hidden min-h-[400px] flex flex-col justify-between" delay={0.1}>
+    <GlassCard className="relative overflow-hidden min-h-[420px] flex flex-col justify-between" delay={0.1}>
       <div className="absolute top-0 right-0 p-8 opacity-20 transform translate-x-10 -translate-y-10">
-        <ConditionIcon condition={data.condition} size={280} />
+        <ConditionIcon condition={data.condition} size={300} />
       </div>
 
       <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-end w-full h-full gap-8">
-        <div className="space-y-4">
+        <div className="space-y-6">
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 15 }}
+            initial={{ opacity: 0, scale: 0.85, y: 30 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ 
               type: "spring", 
-              stiffness: 40, 
-              damping: 20,
-              delay: 0.3
+              stiffness: 30, 
+              damping: 30,
+              delay: 0.6
             }}
-            className="flex items-center gap-4"
+            className="flex items-center gap-6"
           >
-            <span className="text-9xl font-bold tracking-tighter text-glow">
+            <span className="text-[10rem] font-bold tracking-tighter text-glow leading-none">
               {data.temperature}°
             </span>
-            <div className="space-y-0">
-              <p className="text-2xl font-medium text-white/80">{data.condition}</p>
-              <p className="text-white/40">Feels like {data.feelsLike}°</p>
+            <div className="space-y-1">
+              <p className="text-3xl font-medium text-white/90">{data.condition}</p>
+              <p className="text-white/40 text-lg">Feels like {data.feelsLike}°</p>
             </div>
           </motion.div>
 
           <motion.div 
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5, duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ delay: 0.8, duration: 2, ease: [0.16, 1, 0.3, 1] }}
             className="flex flex-wrap gap-4 pt-4"
           >
-            <div className="glass px-4 py-2 rounded-full flex items-center gap-2">
-              <Wind className="h-4 w-4 text-accent" />
-              <span className="text-sm font-medium">{data.windSpeed} km/h Wind</span>
+            <div className="glass px-6 py-3 rounded-full flex items-center gap-3">
+              <Wind className="h-5 w-5 text-accent" />
+              <span className="text-sm font-bold tracking-tight">{data.windSpeed} km/h Wind</span>
             </div>
-            <div className="glass px-4 py-2 rounded-full flex items-center gap-2">
-              <Cloud className="h-4 w-4 text-primary" />
-              <span className="text-sm font-medium">{data.humidity}% Humidity</span>
-            </div>
-            <div className="glass px-4 py-2 rounded-full flex items-center gap-2">
-              <Sun className="h-4 w-4 text-yellow-400" />
-              <span className="text-sm font-medium">UV {data.uvIndex} High</span>
+            <div className="glass px-6 py-3 rounded-full flex items-center gap-3">
+              <Cloud className="h-5 w-5 text-primary" />
+              <span className="text-sm font-bold tracking-tight">{data.humidity}% Humidity</span>
             </div>
           </motion.div>
         </div>
 
         <motion.div 
-          initial={{ opacity: 0, x: 20 }}
+          initial={{ opacity: 0, x: 30 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.7, duration: 1.5, ease: [0.16, 1, 0.3, 1] }}
-          className="w-full md:w-auto md:text-right space-y-1"
+          transition={{ delay: 1, duration: 2.2, ease: [0.16, 1, 0.3, 1] }}
+          className="w-full md:w-auto md:text-right space-y-2 pb-2"
         >
-          <p className="text-white/40 uppercase tracking-widest text-xs font-bold">Local Time</p>
-          <p className="text-3xl font-medium">{time}</p>
-          <p className="text-white/60">{date}</p>
+          <p className="text-accent/60 uppercase tracking-[0.3em] text-[10px] font-bold">Local Horizon</p>
+          <p className="text-5xl font-bold tracking-tight">{time}</p>
+          <p className="text-white/50 text-lg font-medium">{date}</p>
         </motion.div>
       </div>
     </GlassCard>

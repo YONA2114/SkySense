@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -29,7 +28,6 @@ export const WeatherDashboard: React.FC = () => {
     else setGreeting("Good Night");
   }, []);
 
-  // Handle errors from the weather hook with a toast
   useEffect(() => {
     if (error && data) {
       toast({
@@ -52,104 +50,92 @@ export const WeatherDashboard: React.FC = () => {
   const handleLocate = () => {
     toast({
       title: "Locating...",
-      description: "Detecting your current location.",
+      description: "Detecting atmospheric position.",
     });
-    // Toggle between popular cities for demo
-    const nextCity = data?.city === 'London' ? 'New York' : 'London';
+    const nextCity = data?.city === 'London' ? 'Mumbai' : 'London';
     searchCity(nextCity);
   };
 
-  const handleFavorite = () => {
-    if (data) {
-      toast({
-        title: "Added to Favorites",
-        description: `${data.city} has been added to your favorites.`,
-      });
-    }
-  };
-
-  // If we have no data yet and we are loading, show the initial splash
   if (!data && loading) {
     return (
       <div className="h-screen w-full flex items-center justify-center bg-[#171B1D]">
         <motion.div 
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="flex flex-col items-center gap-4"
+          className="flex flex-col items-center gap-6"
         >
           <div className="relative">
-            <Loader2 className="h-12 w-12 text-primary animate-spin" />
-            <div className="absolute inset-0 bg-primary/20 blur-xl rounded-full" />
+            <Loader2 className="h-16 w-16 text-primary animate-spin" />
+            <div className="absolute inset-0 bg-primary/20 blur-2xl rounded-full" />
           </div>
-          <p className="text-white/60 font-medium tracking-widest uppercase text-xs">SkySense Syncing...</p>
+          <p className="text-white/40 font-bold tracking-[0.4em] uppercase text-xs">SkySense Calibrating</p>
         </motion.div>
       </div>
     );
   }
 
-  // Error screen if no data is available (initial load failure or city not found when no data existed)
   if (!data && error) {
     return (
       <div className="h-screen w-full flex flex-col items-center justify-center bg-[#171B1D] p-8 text-center">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
-          className="max-w-md w-full glass p-10 rounded-[2.5rem] border-red-500/20"
+          className="max-w-md w-full glass p-12 rounded-[3rem] border-red-500/20 shadow-2xl"
         >
-          <div className="bg-red-500/10 h-16 w-16 rounded-full flex items-center justify-center mx-auto mb-6">
-            <AlertCircle className="h-8 w-8 text-red-500" />
+          <div className="bg-red-500/10 h-20 w-20 rounded-full flex items-center justify-center mx-auto mb-8">
+            <AlertCircle className="h-10 w-10 text-red-500" />
           </div>
-          <h2 className="text-2xl font-bold text-white mb-2">Location Not Found</h2>
-          <p className="text-white/60 mb-8 leading-relaxed">{error}</p>
+          <h2 className="text-3xl font-bold text-white mb-4">Horizon Obscured</h2>
+          <p className="text-white/50 mb-10 leading-relaxed text-lg">{error}</p>
           <form onSubmit={handleSearch} className="relative w-full">
             <Input 
-              placeholder="Try another city (e.g., Tokyo, Paris)..." 
-              className="glass border-none h-14 pl-12 text-white placeholder:text-white/40 focus-visible:ring-1 focus-visible:ring-primary rounded-full"
+              placeholder="Search another city..." 
+              className="glass border-none h-16 pl-14 text-lg text-white placeholder:text-white/30 rounded-full"
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
               autoFocus
             />
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-white/40" />
+            <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-6 w-6 text-white/30" />
           </form>
           <Button 
             variant="link" 
-            className="mt-6 text-primary hover:text-primary/80"
+            className="mt-8 text-primary font-bold tracking-widest uppercase text-xs"
             onClick={() => searchCity('Mumbai')}
           >
-            Back to default location
+            Reset to Primary Location
           </Button>
         </motion.div>
       </div>
     );
   }
 
-  // Default state if data is missing but no specific error (should rarely happen)
   if (!data) return null;
 
   return (
-    <div className="relative min-h-screen w-full p-4 md:p-8 lg:p-12 transition-all duration-1000">
+    <div className="relative min-h-screen w-full p-4 md:p-10 lg:p-16 transition-all duration-1000">
       <AtmosphericBackground condition={data.condition} />
 
-      <header className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-12">
+      <header className="max-w-7xl mx-auto flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8 mb-16">
         <motion.div
-          initial={{ opacity: 0, x: -20 }}
+          initial={{ opacity: 0, x: -30 }}
           animate={{ opacity: 1, x: 0 }}
-          className="space-y-1"
+          transition={{ duration: 1.8, ease: [0.16, 1, 0.3, 1] }}
+          className="space-y-2"
         >
-          <div className="flex items-center gap-2">
-            <span className="text-primary font-bold text-2xl tracking-tighter">SkySense</span>
-            <Sparkles className="h-4 w-4 text-accent" />
+          <div className="flex items-center gap-3">
+            <span className="text-primary font-bold text-3xl tracking-tighter">SkySense</span>
+            <Sparkles className="h-5 w-5 text-accent animate-pulse" />
           </div>
-          <h1 className="text-4xl md:text-5xl font-bold text-white tracking-tight">
-            {greeting}, <span className="text-glow">{data.city}</span>
+          <h1 className="text-5xl md:text-7xl font-bold text-white tracking-tight leading-none">
+            {greeting}, <span className="text-glow text-white/90">{data.city}</span>
           </h1>
         </motion.div>
 
-        <div className="flex items-center gap-3 w-full md:w-auto">
-          <form onSubmit={handleSearch} className="relative flex-1 md:w-80">
+        <div className="flex items-center gap-4 w-full lg:w-auto">
+          <form onSubmit={handleSearch} className="relative flex-1 lg:w-96">
             <Input 
-              placeholder="Search any city..." 
-              className="glass border-none h-12 pl-12 text-white placeholder:text-white/40 focus-visible:ring-1 focus-visible:ring-primary rounded-full"
+              placeholder="Search horizon..." 
+              className="glass border-none h-14 pl-14 text-lg text-white placeholder:text-white/30 rounded-full focus-visible:ring-primary/50"
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
             />
@@ -157,35 +143,28 @@ export const WeatherDashboard: React.FC = () => {
               type="submit" 
               variant="ghost" 
               size="icon" 
-              className="absolute left-1 top-1/2 -translate-y-1/2 h-10 w-10 text-white/40 hover:text-white hover:bg-transparent"
+              className="absolute left-2 top-1/2 -translate-y-1/2 h-10 w-10 text-white/30 hover:text-white hover:bg-transparent"
             >
-              <Search className="h-5 w-5" />
+              <Search className="h-6 w-6" />
             </Button>
           </form>
           <Button 
             onClick={handleLocate}
             size="icon" 
-            className="h-12 w-12 rounded-full glass hover:bg-white/20"
+            className="h-14 w-14 rounded-full glass hover:bg-white/20 transition-all active:scale-90"
           >
-            <MapPin className="h-5 w-5 text-white" />
-          </Button>
-          <Button 
-            onClick={handleFavorite}
-            size="icon" 
-            className="h-12 w-12 rounded-full glass hover:bg-white/20"
-          >
-            <Heart className="h-5 w-5 text-white" />
+            <MapPin className="h-6 w-6 text-white" />
           </Button>
         </div>
       </header>
 
-      <main className={`max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 transition-all duration-500 ${loading ? 'opacity-50 blur-[2px] pointer-events-none' : 'opacity-100 blur-0'}`}>
-        <div className="lg:col-span-8 space-y-6">
+      <main className={`max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 transition-all duration-1000 ${loading ? 'opacity-30 blur-[4px] pointer-events-none' : 'opacity-100 blur-0'}`}>
+        <div className="lg:col-span-8 space-y-10">
           <CurrentWeather data={data} loading={loading} />
           <Forecasts data={data} />
         </div>
 
-        <div className="lg:col-span-4 space-y-6">
+        <div className="lg:col-span-4 space-y-10">
           <SmartAdvisor weather={data} />
           <MetricsGrid data={data} />
         </div>
@@ -197,22 +176,24 @@ export const WeatherDashboard: React.FC = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 flex flex-col items-center gap-2"
+            className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/10 backdrop-blur-sm"
           >
-            <Loader2 className="h-12 w-12 text-primary animate-spin shadow-primary/20" />
-            <p className="text-xs font-bold text-primary uppercase tracking-widest">Updating...</p>
+            <div className="flex flex-col items-center gap-4">
+              <Loader2 className="h-14 w-14 text-primary animate-spin" />
+              <p className="text-xs font-bold text-primary uppercase tracking-[0.5em] animate-pulse">Syncing Atmosphere</p>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
 
       <SkyAssistant currentCity={data.city} />
 
-      <footer className="max-w-7xl mx-auto mt-12 py-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-4 text-white/40 text-sm">
-        <p>&copy; 2024 SkySense. Atmospheric Data Oracle.</p>
-        <div className="flex gap-6">
-          <a href="#" className="hover:text-white transition-colors">Privacy</a>
-          <a href="#" className="hover:text-white transition-colors">Terms</a>
-          <a href="#" className="hover:text-white transition-colors">API Docs</a>
+      <footer className="max-w-7xl mx-auto mt-20 py-10 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6 text-white/30 text-xs font-bold tracking-widest uppercase">
+        <p>&copy; 2024 SkySense Oracle. Atmospheric Processing Stable.</p>
+        <div className="flex gap-10">
+          <a href="#" className="hover:text-primary transition-colors">Interface</a>
+          <a href="#" className="hover:text-primary transition-colors">Atmosphere</a>
+          <a href="#" className="hover:text-primary transition-colors">Intelligence</a>
         </div>
       </footer>
     </div>
