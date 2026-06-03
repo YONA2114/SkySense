@@ -47,7 +47,7 @@ export const SmartAdvisor: React.FC<{ weather: WeatherData }> = ({ weather }) =>
           ) : (
             <Sparkles className="h-5 w-5 text-accent animate-pulse" />
           )}
-          {advice?.isLimited ? "Atmospheric Advisor (Limited)" : "AI Smart Advisor"}
+          {advice?.isLimited ? "Atmospheric Advisor" : "AI Smart Advisor"}
         </h3>
       </div>
 
