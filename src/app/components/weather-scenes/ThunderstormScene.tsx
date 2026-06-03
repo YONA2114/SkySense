@@ -30,7 +30,7 @@ export const ThunderstormScene: React.FC = () => {
 
       {/* Dark Heavy Clouds */}
       <div className="absolute inset-0 overflow-hidden">
-        {[...Array(10)].map((_, i) => (
+        {[...Array(6)].map((_, i) => (
           <div 
             key={i}
             className="absolute w-[1000px] h-[600px] bg-black/60 blur-[150px] rounded-full"
@@ -43,14 +43,15 @@ export const ThunderstormScene: React.FC = () => {
         ))}
       </div>
 
-      {/* Heavy Rain */}
+      {/* Heavy Rain - Optimized for 60FPS */}
       <div className="absolute inset-0 overflow-hidden">
-        {[...Array(150)].map((_, i) => (
+        {[...Array(80)].map((_, i) => (
           <motion.div
             key={i}
             initial={{ y: "-10vh", x: `${Math.random() * 120 - 10}%` }}
             animate={{ y: "110vh" }}
             transition={{ duration: 0.5, repeat: Infinity, ease: "linear", delay: Math.random() * 1 }}
+            style={{ willChange: 'transform' }}
             className="absolute w-[1.5px] h-[40px] bg-white/15 rotate-[20deg]"
           />
         ))}

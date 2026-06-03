@@ -5,12 +5,15 @@ import React from 'react';
 import { motion } from 'framer-motion';
 
 export const RainStorm: React.FC<{ precipitation: number }> = ({ precipitation }) => {
+  // Reduced particle count for smoother performance on lower-end GPUs
+  const particleCount = Math.min(60, Math.floor(precipitation * 10 + 30));
+  
   return (
     <div className="absolute inset-0 bg-gradient-to-br from-[#0F2027] via-[#203A43] to-[#2C5364]">
       {/* Storm Clouds */}
       <div className="absolute inset-0 bg-black/40" />
       <div className="absolute inset-0 overflow-hidden">
-        {[...Array(8)].map((_, i) => (
+        {[...Array(6)].map((_, i) => (
           <div 
             key={i}
             className="absolute w-[900px] h-[500px] bg-slate-900/40 blur-[120px] rounded-full"
@@ -25,7 +28,7 @@ export const RainStorm: React.FC<{ precipitation: number }> = ({ precipitation }
 
       {/* Rain Particles */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        {[...Array(Math.min(100, Math.floor(precipitation * 20 + 40)))].map((_, i) => (
+        {[...Array(particleCount)].map((_, i) => (
           <motion.div
             key={i}
             initial={{ y: "-10vh", x: `${Math.random() * 110}%` }}
@@ -36,6 +39,7 @@ export const RainStorm: React.FC<{ precipitation: number }> = ({ precipitation }
               ease: "linear",
               delay: Math.random() * 1
             }}
+            style={{ willChange: 'transform' }}
             className="absolute w-[1px] h-[30px] bg-white/20 rotate-[15deg]"
           />
         ))}

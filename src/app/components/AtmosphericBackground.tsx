@@ -47,15 +47,15 @@ export const AtmosphericBackground: React.FC<AtmosphericBackgroundProps> = ({ we
       <AnimatePresence mode="wait">
         <motion.div
           key={weather.weatherCode + (weather.isDay ? 'd' : 'n')}
-          initial={{ opacity: 0, scale: 1.05 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.95 }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
           transition={{ 
             duration: 1.2, 
-            ease: [0.16, 1, 0.3, 1],
-            opacity: { duration: 1.2 }
+            ease: "easeInOut"
           }}
-          className="absolute inset-0 will-change-transform"
+          style={{ willChange: 'opacity' }}
+          className="absolute inset-0"
         >
           {scene}
         </motion.div>
