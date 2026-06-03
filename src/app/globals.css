@@ -70,19 +70,19 @@
   }
 
   .scrollbar-transparent::-webkit-scrollbar {
-    height: 8px;
-    width: 8px;
+    height: 12px;
+    width: 12px;
   }
   .scrollbar-transparent::-webkit-scrollbar-track {
     background: transparent;
   }
   .scrollbar-transparent::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.15);
     border-radius: 10px;
     @apply transition-colors;
   }
   .scrollbar-transparent::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.25);
   }
 }
 

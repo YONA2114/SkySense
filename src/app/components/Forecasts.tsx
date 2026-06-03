@@ -46,17 +46,17 @@ export const Forecasts: React.FC<{ data: WeatherData }> = ({ data }) => {
         {/* Cinematic Scroll with Edge Masking and Styled Transparent Scrollbar */}
         <div className="relative group/scroll">
           <div 
-            className="flex overflow-x-auto gap-10 pb-6 scrollbar-transparent scroll-smooth"
+            className="flex overflow-x-auto gap-16 pb-8 scrollbar-transparent scroll-smooth"
             style={{ 
               maskImage: 'linear-gradient(to right, transparent, black 8%, black 92%, transparent)',
               WebkitMaskImage: 'linear-gradient(to right, transparent, black 8%, black 92%, transparent)'
             }}
           >
             {data.hourly.map((h, i) => (
-              <div key={i} className="flex flex-col items-center gap-4 min-w-[90px] transition-transform duration-300 hover:scale-110">
+              <div key={i} className="flex flex-col items-center gap-5 min-w-[110px] transition-transform duration-300 hover:scale-110">
                 <span className="text-xs font-bold text-white/40 uppercase tracking-tighter">{h.time}</span>
-                <ForecastIcon condition={h.icon} size={32} />
-                <span className="text-lg font-bold">{h.temp}°</span>
+                <ForecastIcon condition={h.icon} size={36} />
+                <span className="text-xl font-bold">{h.temp}°</span>
               </div>
             ))}
           </div>
