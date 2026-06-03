@@ -1,17 +1,14 @@
 
-import {genkit} from 'genkit';
-import {openai} from 'genkitx-openai';
+import { genkit } from 'genkit';
+import { googleAI } from '@genkit-ai/google-genai';
 
 /**
- * Genkit instance configured for DeepSeek via OpenAI-compatible plugin.
+ * Genkit instance configured for Gemini AI.
  */
 export const ai = genkit({
   plugins: [
-    openai({
-      apiKey: process.env.DEEPSEEK_API_KEY,
-      configuration: {
-        baseURL: 'https://api.deepseek.com/v1',
-      },
+    googleAI({
+      apiKey: process.env.GEMINI_API_KEY,
     }),
   ],
 });
