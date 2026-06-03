@@ -90,7 +90,7 @@ export const AtmosphericBackground: React.FC<AtmosphericBackgroundProps> = ({ co
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 2.5, ease: [0.4, 0, 0.2, 1] }}
+          transition={{ duration: 3.5, ease: [0.33, 1, 0.68, 1] }}
           className={`absolute inset-0 bg-gradient-to-br ${gradient}`}
         />
       </AnimatePresence>

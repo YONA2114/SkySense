@@ -25,17 +25,20 @@ export const CurrentWeather: React.FC<{ data: WeatherData, loading: boolean }> =
   useEffect(() => {
     const updateClock = () => {
       const now = new Date();
-      const timeStr = now.toLocaleTimeString('en-US', { 
-        hour: '2-digit', 
+      const options: Intl.DateTimeFormatOptions = {
+        hour: '2-digit',
         minute: '2-digit',
-        timeZone: data.timezone 
-      });
-      const dateStr = now.toLocaleDateString('en-US', { 
-        weekday: 'long', 
-        month: 'long', 
+        timeZone: data.timezone,
+        hour12: true
+      };
+      
+      const timeStr = new Intl.DateTimeFormat('en-US', options).format(now);
+      const dateStr = new Intl.DateTimeFormat('en-US', {
+        weekday: 'long',
+        month: 'long',
         day: 'numeric',
-        timeZone: data.timezone 
-      });
+        timeZone: data.timezone
+      }).format(now);
       
       setTime(timeStr);
       setDate(dateStr);
@@ -55,13 +58,13 @@ export const CurrentWeather: React.FC<{ data: WeatherData, loading: boolean }> =
       <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-end w-full h-full gap-8">
         <div className="space-y-4">
           <motion.div
-            initial={{ opacity: 0, scale: 0.9, y: 20 }}
+            initial={{ opacity: 0, scale: 0.95, y: 15 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ 
               type: "spring", 
-              stiffness: 80, 
-              damping: 15,
-              delay: 0.2
+              stiffness: 40, 
+              damping: 20,
+              delay: 0.3
             }}
             className="flex items-center gap-4"
           >
@@ -77,7 +80,7 @@ export const CurrentWeather: React.FC<{ data: WeatherData, loading: boolean }> =
           <motion.div 
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4, duration: 0.8 }}
+            transition={{ delay: 0.5, duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
             className="flex flex-wrap gap-4 pt-4"
           >
             <div className="glass px-4 py-2 rounded-full flex items-center gap-2">
@@ -98,7 +101,7 @@ export const CurrentWeather: React.FC<{ data: WeatherData, loading: boolean }> =
         <motion.div 
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.5, duration: 1 }}
+          transition={{ delay: 0.7, duration: 1.5, ease: [0.16, 1, 0.3, 1] }}
           className="w-full md:w-auto md:text-right space-y-1"
         >
           <p className="text-white/40 uppercase tracking-widest text-xs font-bold">Local Time</p>
