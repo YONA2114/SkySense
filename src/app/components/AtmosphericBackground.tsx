@@ -27,6 +27,10 @@ export const AtmosphericBackground: React.FC<AtmosphericBackgroundProps> = ({ co
   const rotateX = useTransform(smoothY, [-500, 500], [2, -2]);
   const rotateY = useTransform(smoothX, [-500, 500], [-2, 2]);
 
+  // Light bloom transforms - defined at top level to obey Rules of Hooks
+  const bloomX = useTransform(smoothX, [-500, 500], [-80, 80]);
+  const bloomY = useTransform(smoothY, [-500, 500], [-80, 80]);
+
   useEffect(() => {
     setMounted(true);
     const handleMouseMove = (e: MouseEvent) => {
@@ -166,8 +170,8 @@ export const AtmosphericBackground: React.FC<AtmosphericBackgroundProps> = ({ co
       {/* Light Bloom */}
       <motion.div 
         style={{ 
-          x: useTransform(smoothX, [-500, 500], [-80, 80]), 
-          y: useTransform(smoothY, [-500, 500], [-80, 80]) 
+          x: bloomX, 
+          y: bloomY 
         }}
         className="absolute top-1/4 left-1/4 w-[1200px] h-[1200px] bg-white/5 blur-[250px] rounded-full pointer-events-none"
       />
