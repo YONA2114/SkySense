@@ -1,17 +1,15 @@
+
 "use client"
 
 import React from 'react';
-import { motion, MotionValue, useTransform } from 'framer-motion';
+import { motion } from 'framer-motion';
 
-export const RainStorm: React.FC<{ x: MotionValue<number>, y: MotionValue<number>, precipitation: number }> = ({ x, y, precipitation }) => {
-  const moveX = useTransform(x, [-500, 500], [-30, 30]);
-  const moveY = useTransform(y, [-500, 500], [-20, 20]);
-
+export const RainStorm: React.FC<{ precipitation: number }> = ({ precipitation }) => {
   return (
     <div className="absolute inset-0 bg-gradient-to-br from-[#0F2027] via-[#203A43] to-[#2C5364]">
       {/* Storm Clouds */}
       <div className="absolute inset-0 bg-black/40" />
-      <motion.div style={{ x: moveX }} className="absolute inset-0">
+      <div className="absolute inset-0 overflow-hidden">
         {[...Array(8)].map((_, i) => (
           <div 
             key={i}
@@ -23,7 +21,7 @@ export const RainStorm: React.FC<{ x: MotionValue<number>, y: MotionValue<number
             }}
           />
         ))}
-      </motion.div>
+      </div>
 
       {/* Rain Particles */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">

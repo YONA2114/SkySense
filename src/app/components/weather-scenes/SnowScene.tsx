@@ -1,17 +1,16 @@
+
 "use client"
 
 import React from 'react';
-import { motion, MotionValue, useTransform } from 'framer-motion';
+import { motion } from 'framer-motion';
 
-export const SnowScene: React.FC<{ x: MotionValue<number>, y: MotionValue<number> }> = ({ x, y }) => {
-  const moveX = useTransform(x, [-500, 500], [-30, 30]);
-
+export const SnowScene: React.FC = () => {
   return (
     <div className="absolute inset-0 bg-gradient-to-br from-[#E0EAFC] to-[#CFDEF3]">
       <div className="absolute inset-0 bg-blue-900/10" />
 
       {/* Frosted Air Layers */}
-      <motion.div style={{ x: moveX }} className="absolute inset-0">
+      <div className="absolute inset-0 overflow-hidden">
         {[...Array(5)].map((_, i) => (
           <div 
             key={i}
@@ -23,7 +22,7 @@ export const SnowScene: React.FC<{ x: MotionValue<number>, y: MotionValue<number
             }}
           />
         ))}
-      </motion.div>
+      </div>
 
       {/* Falling Snowflakes */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">

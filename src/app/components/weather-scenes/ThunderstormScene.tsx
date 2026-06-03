@@ -1,11 +1,11 @@
+
 "use client"
 
 import React, { useState, useEffect } from 'react';
-import { motion, MotionValue, useTransform } from 'framer-motion';
+import { motion } from 'framer-motion';
 
-export const ThunderstormScene: React.FC<{ x: MotionValue<number>, y: MotionValue<number> }> = ({ x, y }) => {
+export const ThunderstormScene: React.FC = () => {
   const [flash, setFlash] = useState(false);
-  const moveX = useTransform(x, [-500, 500], [-40, 40]);
 
   useEffect(() => {
     const triggerFlash = () => {
@@ -29,7 +29,7 @@ export const ThunderstormScene: React.FC<{ x: MotionValue<number>, y: MotionValu
       />
 
       {/* Dark Heavy Clouds */}
-      <motion.div style={{ x: moveX }} className="absolute inset-0">
+      <div className="absolute inset-0 overflow-hidden">
         {[...Array(10)].map((_, i) => (
           <div 
             key={i}
@@ -41,7 +41,7 @@ export const ThunderstormScene: React.FC<{ x: MotionValue<number>, y: MotionValu
             }}
           />
         ))}
-      </motion.div>
+      </div>
 
       {/* Heavy Rain */}
       <div className="absolute inset-0 overflow-hidden">

@@ -1,23 +1,17 @@
+
 "use client"
 
 import React from 'react';
-import { motion, MotionValue, useTransform } from 'framer-motion';
+import { motion } from 'framer-motion';
 
-export const ClearSky: React.FC<{ x: MotionValue<number>, y: MotionValue<number>, cloudCover: number }> = ({ x, y, cloudCover }) => {
-  const moveX = useTransform(x, [-500, 500], [-50, 50]);
-  const moveY = useTransform(y, [-500, 500], [-30, 30]);
-  const sunX = useTransform(x, [-500, 500], [20, -20]);
-
+export const ClearSky: React.FC<{ cloudCover: number }> = ({ cloudCover }) => {
   return (
     <div className="absolute inset-0 bg-gradient-to-br from-[#48ADE0] via-[#5FBBE8] to-[#FFB75E]">
-      {/* Dynamic Sunlight */}
-      <motion.div 
-        style={{ x: sunX }}
-        className="absolute -top-20 -right-20 w-[600px] h-[600px] bg-white/30 blur-[150px] rounded-full"
-      />
+      {/* Sunlight Glow */}
+      <div className="absolute -top-20 -right-20 w-[600px] h-[600px] bg-white/30 blur-[150px] rounded-full" />
 
       {/* Drifting Clouds */}
-      <motion.div style={{ x: moveX, y: moveY }} className="absolute inset-0">
+      <div className="absolute inset-0 overflow-hidden">
         {[...Array(Math.max(2, Math.floor(cloudCover / 15)))].map((_, i) => (
           <motion.div
             key={i}
@@ -36,7 +30,7 @@ export const ClearSky: React.FC<{ x: MotionValue<number>, y: MotionValue<number>
             style={{ scale: 0.5 + Math.random() }}
           />
         ))}
-      </motion.div>
+      </div>
     </div>
   );
 };

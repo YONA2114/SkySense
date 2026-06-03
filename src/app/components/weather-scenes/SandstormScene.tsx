@@ -1,17 +1,16 @@
+
 "use client"
 
 import React from 'react';
-import { motion, MotionValue, useTransform } from 'framer-motion';
+import { motion } from 'framer-motion';
 
-export const SandstormScene: React.FC<{ x: MotionValue<number>, y: MotionValue<number> }> = ({ x, y }) => {
-  const moveX = useTransform(x, [-500, 500], [-40, 40]);
-
+export const SandstormScene: React.FC = () => {
   return (
     <div className="absolute inset-0 bg-gradient-to-br from-[#8B4513] via-[#D2B48C] to-[#A0522D]">
       <div className="absolute inset-0 bg-orange-900/30" />
       
       {/* Drifting Haze */}
-      <motion.div style={{ x: moveX }} className="absolute inset-0">
+      <div className="absolute inset-0 overflow-hidden">
         {[...Array(12)].map((_, i) => (
           <motion.div
             key={i}
@@ -26,7 +25,7 @@ export const SandstormScene: React.FC<{ x: MotionValue<number>, y: MotionValue<n
             style={{ top: `${Math.random() * 100}%` }}
           />
         ))}
-      </motion.div>
+      </div>
 
       {/* Dust Particles */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
