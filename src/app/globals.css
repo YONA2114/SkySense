@@ -60,6 +60,16 @@
   }
 }
 
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 .glass {
   @apply backdrop-blur-2xl bg-white/10 border border-white/20 shadow-xl;
 }

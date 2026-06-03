@@ -42,14 +42,24 @@ export const Forecasts: React.FC<{ data: WeatherData }> = ({ data }) => {
           </h3>
           <span className="text-xs text-white/40 uppercase tracking-widest font-bold">24 Hours</span>
         </div>
-        <div className="flex overflow-x-auto gap-8 pb-4 scrollbar-hide">
-          {data.hourly.map((h, i) => (
-            <div key={i} className="flex flex-col items-center gap-4 min-w-[60px]">
-              <span className="text-sm font-medium text-white/60">{h.time}</span>
-              <ForecastIcon condition={h.icon} size={32} />
-              <span className="text-lg font-bold">{h.temp}°</span>
-            </div>
-          ))}
+        
+        {/* Cinematic Scroll with Edge Masking */}
+        <div className="relative group/scroll">
+          <div 
+            className="flex overflow-x-auto gap-8 pb-4 scrollbar-hide scroll-smooth"
+            style={{ 
+              maskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)',
+              WebkitMaskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)'
+            }}
+          >
+            {data.hourly.map((h, i) => (
+              <div key={i} className="flex flex-col items-center gap-4 min-w-[64px] transition-transform duration-300 hover:scale-110">
+                <span className="text-xs font-bold text-white/40 uppercase tracking-tighter">{h.time}</span>
+                <ForecastIcon condition={h.icon} size={32} />
+                <span className="text-lg font-bold">{h.temp}°</span>
+              </div>
+            ))}
+          </div>
         </div>
       </GlassCard>
 
@@ -64,14 +74,14 @@ export const Forecasts: React.FC<{ data: WeatherData }> = ({ data }) => {
         </div>
         <div className="space-y-4">
           {data.daily.map((d, i) => (
-            <div key={i} className="flex items-center justify-between">
-              <span className="w-12 text-sm font-semibold">{d.day}</span>
+            <div key={i} className="flex items-center justify-between group cursor-default">
+              <span className="w-12 text-sm font-semibold text-white/80 group-hover:text-white transition-colors">{d.day}</span>
               <div className="flex-1 flex justify-center">
                 <FullForecastIcon condition={d.condition} size={24} />
               </div>
               <div className="flex items-center gap-4 w-24 justify-end">
                 <span className="text-sm font-bold">{d.high}°</span>
-                <span className="text-sm font-medium text-white/40">{d.low}°</span>
+                <span className="text-sm font-medium text-white/30">{d.low}°</span>
               </div>
             </div>
           ))}
