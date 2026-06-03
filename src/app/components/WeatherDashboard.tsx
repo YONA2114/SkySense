@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
 
 export const WeatherDashboard: React.FC = () => {
-  const { data, loading, error, searchCity } = useWeather();
+  const { data, loading, error, searchCity, searchLocation } = useWeather();
   const [searchValue, setSearchValue] = useState('');
   const [greeting, setGreeting] = useState<string>('Hello');
 
@@ -79,8 +79,8 @@ export const WeatherDashboard: React.FC = () => {
             />
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-white/20" />
           </form>
-          <Button onClick={() => searchCity('London')} size="icon" className="h-12 w-12 rounded-full glass hover:bg-white/20">
-            <MapPin className="h-5 w-5 text-white" />
+          <Button onClick={searchLocation} size="icon" className="h-12 w-12 rounded-full glass hover:bg-white/20" disabled={loading}>
+            {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <MapPin className="h-5 w-5 text-white" />}
           </Button>
         </div>
       </header>
