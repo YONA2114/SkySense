@@ -48,34 +48,25 @@ export function useWeather() {
 
       const { latitude, longitude, name, country } = geoData.results[0];
 
-      // 2. Fetch Weather Data (Primary)
+      // 2. Fetch Weather Data
       const weatherRes = await fetch(
         `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,visibility,wind_speed_10m,time&hourly=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max&timezone=auto`
       );
 
-      if (!weatherRes.ok) {
-        const errorData = await weatherRes.json().catch(() => ({}));
-        throw new Error(errorData.reason || "The atmospheric synchronization service is temporarily unavailable.");
+      // 3. Fetch Air Quality
+      const aqiRes = await fetch(
+        `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${latitude}&longitude=${longitude}&current=us_aqi`
+      );
+
+      if (!weatherRes.ok || !aqiRes.ok) {
+        throw new Error("Atmospheric synchronization failed. The weather servers are currently unreachable.");
       }
 
       const w = await weatherRes.json();
       const current = w.current;
       const hourly = w.hourly;
       const daily = w.daily;
-
-      // 3. Fetch Air Quality (Secondary/Graceful Failure)
-      let airQuality = 20;
-      try {
-        const aqiRes = await fetch(
-          `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${latitude}&longitude=${longitude}&current=us_aqi`
-        );
-        if (aqiRes.ok) {
-          const a = await aqiRes.json();
-          airQuality = a.current.us_aqi || 20;
-        }
-      } catch (aqiErr) {
-        console.warn("Secondary atmospheric sensor (AQI) is offline, using defaults.");
-      }
+      const a = await aqiRes.json();
 
       // Helper to format time strings from API (HH:mm)
       const formatTime = (isoString: string) => {
@@ -92,7 +83,7 @@ export function useWeather() {
         windSpeed: Math.round(current.wind_speed_10m),
         uvIndex: Math.round(daily.uv_index_max[0]),
         visibility: Math.round(current.visibility / 1000), // Convert meters to km
-        airQuality: airQuality,
+        airQuality: a.current.us_aqi,
         sunrise: new Date(daily.sunrise[0]).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         sunset: new Date(daily.sunset[0]).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         rainProbability: daily.precipitation_probability_max[0],
