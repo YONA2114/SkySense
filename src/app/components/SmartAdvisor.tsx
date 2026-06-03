@@ -1,10 +1,11 @@
+
 "use client"
 
 import React, { useState, useEffect } from 'react';
 import { smartOutfitAdvisor, SmartOutfitAdvisorOutput } from '@/ai/flows/smart-outfit-advisor';
 import { WeatherData } from '../lib/weather-types';
 import { GlassCard } from './GlassCard';
-import { Sparkles, Shirt, Activity, Loader2, AlertCircle } from 'lucide-react';
+import { Sparkles, Shirt, Activity, Loader2, ShieldCheck, AlertCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export const SmartAdvisor: React.FC<{ weather: WeatherData }> = ({ weather }) => {
@@ -39,11 +40,11 @@ export const SmartAdvisor: React.FC<{ weather: WeatherData }> = ({ weather }) =>
   }, [weather]);
 
   return (
-    <GlassCard className={`min-h-[220px] transition-colors duration-700 ${advice?.isLimited ? 'border-orange-500/20 bg-orange-500/5' : 'border-primary/20 bg-primary/5'}`} delay={0.4}>
+    <GlassCard className={`min-h-[220px] transition-colors duration-700 ${advice?.isLimited ? 'border-white/10 bg-white/5' : 'border-primary/20 bg-primary/5'}`} delay={0.4}>
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-lg font-semibold flex items-center gap-2">
           {advice?.isLimited ? (
-            <AlertCircle className="h-5 w-5 text-orange-400" />
+            <ShieldCheck className="h-5 w-5 text-white/40" />
           ) : (
             <Sparkles className="h-5 w-5 text-accent animate-pulse" />
           )}
