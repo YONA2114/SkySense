@@ -21,6 +21,7 @@ export interface WeatherData {
   sunrise: string;
   sunset: string;
   rainProbability: number;
+  lastUpdated: string;
   hourly: { time: string; temp: number; icon: string }[];
   daily: { day: string; high: number; low: number; condition: WeatherCondition; icon: string }[];
 }
