@@ -23,16 +23,33 @@ export const CurrentWeather: React.FC<{ data: WeatherData, loading: boolean }> =
   const [date, setDate] = useState<string>('');
 
   useEffect(() => {
-    // Setting time and date on mount to avoid hydration mismatch
-    setTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-    setDate(new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }));
+    const updateLocalClock = () => {
+      const now = new Date();
+      
+      // Format time and date for the specific city's timezone
+      const timeStr = now.toLocaleTimeString('en-US', { 
+        hour: '2-digit', 
+        minute: '2-digit',
+        timeZone: data.timezone 
+      });
+      
+      const dateStr = now.toLocaleDateString('en-US', { 
+        weekday: 'long', 
+        month: 'long', 
+        day: 'numeric',
+        timeZone: data.timezone 
+      });
+
+      setTime(timeStr);
+      setDate(dateStr);
+    };
+
+    updateLocalClock();
     
-    const interval = setInterval(() => {
-      setTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-    }, 60000);
+    const interval = setInterval(updateLocalClock, 60000);
     
     return () => clearInterval(interval);
-  }, []);
+  }, [data.timezone]);
 
   return (
     <GlassCard className="relative overflow-hidden min-h-[400px] flex flex-col justify-between" delay={0.1}>
