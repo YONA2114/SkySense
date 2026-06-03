@@ -5,7 +5,6 @@ import { WeatherData, WeatherCondition } from '../lib/weather-types';
 
 /**
  * Maps WMO Weather Codes to our local WeatherCondition type.
- * WMO Code reference: https://open-meteo.com/en/docs
  */
 function mapWmoCode(code: number, isDay: boolean): WeatherCondition {
   if (code === 0) return isDay ? 'Sunny' : 'Night Clear';
@@ -22,7 +21,7 @@ function mapWmoCode(code: number, isDay: boolean): WeatherCondition {
  */
 function getConditionIcon(code: number): string {
   const condition = mapWmoCode(code, true);
-  return condition.toLowerCase().replace(' ', '-');
+  return condition.toLowerCase().replace(/\s+/g, '-');
 }
 
 export function useWeather() {
@@ -36,42 +35,59 @@ export function useWeather() {
     setError(null);
 
     try {
-      // 1. Geocoding: Resolve city name to coordinates
+      // 1. Geocoding
       const geoRes = await fetch(
         `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(targetCity)}&count=1&language=en&format=json`
       );
+      
+      if (!geoRes.ok) throw new Error(`Geocoding failed: ${geoRes.status}`);
+      
       const geoData = await geoRes.json();
 
       if (!geoData.results || geoData.results.length === 0) {
-        throw new Error(`We couldn't find "${targetCity}" in our atmospheric records. Please check the spelling and try again.`);
+        throw new Error(`We couldn't find "${targetCity}" in our atmospheric records.`);
       }
 
       const { latitude, longitude, name, country } = geoData.results[0];
+      
+      // Log coordinates for debugging
+      console.log(`Syncing coordinates for ${name}: ${latitude}, ${longitude}`);
 
-      // 2. Fetch Weather Data (Now fetching timezone)
-      const weatherRes = await fetch(
-        `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,visibility,wind_speed_10m,time&hourly=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max&timezone=auto`
-      );
+      const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,visibility,wind_speed_10m,time&hourly=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max&timezone=auto`;
+      const aqiUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${latitude}&longitude=${longitude}&current=us_aqi`;
 
-      // 3. Fetch Air Quality
-      const aqiRes = await fetch(
-        `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${latitude}&longitude=${longitude}&current=us_aqi`
-      );
+      // 2. Parallel Fetch with improved error handling
+      const [weatherRes, aqiRes] = await Promise.all([
+        fetch(weatherUrl),
+        fetch(aqiUrl)
+      ]);
 
       if (!weatherRes.ok || !aqiRes.ok) {
-        throw new Error("Atmospheric synchronization failed. The weather servers are currently unreachable.");
+        const weatherStatus = weatherRes.status;
+        const aqiStatus = aqiRes.status;
+        console.error(`API Sync Failure | Weather: ${weatherStatus} | AQI: ${aqiStatus}`);
+        throw new Error(`Atmospheric sync failed (Weather: ${weatherStatus}, AQI: ${aqiStatus})`);
       }
 
-      const w = await weatherRes.json();
+      const [w, a] = await Promise.all([
+        weatherRes.json(),
+        aqiRes.json()
+      ]);
+
       const current = w.current;
       const hourly = w.hourly;
       const daily = w.daily;
-      const a = await aqiRes.json();
 
       // Helper to format time strings from API (HH:mm)
       const formatTime = (isoString: string) => {
         return new Date(isoString).toLocaleTimeString([], { hour: 'numeric', hour12: true });
       };
+
+      // Use the API's current time for "Last Sync"
+      const apiSyncTime = new Date(current.time).toLocaleTimeString('en-US', { 
+        hour: '2-digit', 
+        minute: '2-digit'
+      });
 
       const result: WeatherData = {
         city: name,
@@ -82,16 +98,13 @@ export function useWeather() {
         humidity: current.relative_humidity_2m,
         windSpeed: Math.round(current.wind_speed_10m),
         uvIndex: Math.round(daily.uv_index_max[0]),
-        visibility: Math.round(current.visibility / 1000), // Convert meters to km
+        visibility: Math.round(current.visibility / 1000),
         airQuality: a.current.us_aqi,
         sunrise: new Date(daily.sunrise[0]).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         sunset: new Date(daily.sunset[0]).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         rainProbability: daily.precipitation_probability_max[0],
-        lastUpdated: new Date().toLocaleTimeString('en-US', { 
-          hour: '2-digit', 
-          minute: '2-digit'
-        }),
-        timezone: w.timezone, // Crucial for local time display
+        lastUpdated: apiSyncTime,
+        timezone: w.timezone,
         hourly: hourly.time.slice(0, 24).filter((_: any, i: number) => i % 3 === 0).map((time: string, i: number) => ({
           time: formatTime(time),
           temp: Math.round(hourly.temperature_2m[i * 3]),
@@ -108,7 +121,7 @@ export function useWeather() {
 
       setData(result);
     } catch (err: any) {
-      console.error("Atmospheric Sync Error:", err);
+      console.error("Atmospheric Disturbance:", err.message);
       setError(err.message || "An unexpected atmospheric disturbance occurred.");
     } finally {
       setLoading(false);
