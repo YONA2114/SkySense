@@ -59,13 +59,19 @@ export const WeatherDashboard: React.FC = () => {
       <AtmosphericBackground weather={data} />
 
       <header className="max-w-7xl mx-auto flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8 mb-16 z-20 relative">
-        <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 1.5, ease: [0.16, 1, 0.3, 1] }}>
-          <div className="flex items-center gap-3 mb-2">
+        <motion.div 
+          initial={{ opacity: 0, x: -30 }} 
+          animate={{ opacity: 1, x: 0 }} 
+          transition={{ duration: 1.5, ease: [0.16, 1, 0.3, 1] }}
+          className="max-w-full"
+        >
+          <div className="flex items-center gap-3 mb-4">
             <span className="text-primary font-bold text-2xl tracking-tighter">SkySense</span>
             <Sparkles className="h-4 w-4 text-accent animate-pulse" />
           </div>
-          <h1 className="text-4xl md:text-6xl font-bold text-white tracking-tight leading-none">
-            {greeting}, <span className="text-glow text-white/90">{data.city}</span>
+          <h1 className="text-4xl md:text-6xl font-bold text-white tracking-tight leading-tight flex flex-wrap items-baseline">
+            <span className="mr-4 whitespace-nowrap">{greeting},</span>
+            <span className="text-glow text-white/90 break-words">{data.city}</span>
           </h1>
         </motion.div>
 
@@ -79,7 +85,12 @@ export const WeatherDashboard: React.FC = () => {
             />
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-white/20" />
           </form>
-          <Button onClick={searchLocation} size="icon" className="h-12 w-12 rounded-full glass hover:bg-white/20" disabled={loading}>
+          <Button 
+            onClick={searchLocation} 
+            size="icon" 
+            className="h-12 w-12 rounded-full glass hover:bg-white/20" 
+            disabled={loading}
+          >
             {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <MapPin className="h-5 w-5 text-white" />}
           </Button>
         </div>
