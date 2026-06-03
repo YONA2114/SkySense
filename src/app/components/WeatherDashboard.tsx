@@ -8,7 +8,7 @@ import { Forecasts } from './Forecasts';
 import { MetricsGrid } from './MetricsGrid';
 import { SmartAdvisor } from './SmartAdvisor';
 import { SkyAssistant } from './SkyAssistant';
-import { Search, MapPin, Loader2, Sparkles, Heart, AlertCircle } from 'lucide-react';
+import { Search, MapPin, Loader2, Sparkles, AlertCircle } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -18,15 +18,33 @@ export const WeatherDashboard: React.FC = () => {
   const { data, loading, error, searchCity } = useWeather();
   const [searchValue, setSearchValue] = useState('');
   const [greeting, setGreeting] = useState<string>('Hello');
+  const [localHour, setLocalHour] = useState<number>(new Date().getHours());
   const { toast } = useToast();
 
   useEffect(() => {
-    const hour = new Date().getHours();
-    if (hour < 12) setGreeting("Good Morning");
-    else if (hour < 17) setGreeting("Good Afternoon");
-    else if (hour < 21) setGreeting("Good Evening");
-    else setGreeting("Good Night");
-  }, []);
+    if (data?.timezone) {
+      const updateTimeAndGreeting = () => {
+        const now = new Date();
+        const hourStr = new Intl.DateTimeFormat('en-US', {
+          hour: 'numeric',
+          hour12: false,
+          timeZone: data.timezone
+        }).format(now);
+        
+        const hour = parseInt(hourStr);
+        setLocalHour(hour);
+
+        if (hour < 12) setGreeting("Good Morning");
+        else if (hour < 17) setGreeting("Good Afternoon");
+        else if (hour < 21) setGreeting("Good Evening");
+        else setGreeting("Good Night");
+      };
+
+      updateTimeAndGreeting();
+      const interval = setInterval(updateTimeAndGreeting, 60000); // Check every minute
+      return () => clearInterval(interval);
+    }
+  }, [data?.timezone]);
 
   useEffect(() => {
     if (error && data) {
@@ -52,6 +70,7 @@ export const WeatherDashboard: React.FC = () => {
       title: "Locating...",
       description: "Detecting atmospheric position.",
     });
+    // In a real app, we'd use navigator.geolocation
     const nextCity = data?.city === 'London' ? 'Mumbai' : 'London';
     searchCity(nextCity);
   };
@@ -113,7 +132,7 @@ export const WeatherDashboard: React.FC = () => {
 
   return (
     <div className="relative min-h-screen w-full p-4 md:p-10 lg:p-16 transition-all duration-1000">
-      <AtmosphericBackground condition={data.condition} />
+      <AtmosphericBackground condition={data.condition} hour={localHour} />
 
       <header className="max-w-7xl mx-auto flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8 mb-16">
         <motion.div
