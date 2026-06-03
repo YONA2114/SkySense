@@ -87,11 +87,9 @@ export function useWeather() {
         sunrise: new Date(daily.sunrise[0]).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         sunset: new Date(daily.sunset[0]).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         rainProbability: daily.precipitation_probability_max[0],
-        // Use the API's current report time for Last Updated
-        lastUpdated: new Date(current.time).toLocaleTimeString('en-US', { 
+        lastUpdated: new Date().toLocaleTimeString('en-US', { 
           hour: '2-digit', 
-          minute: '2-digit',
-          timeZone: w.timezone 
+          minute: '2-digit'
         }),
         timezone: w.timezone,
         hourly: hourly.time.slice(0, 24).filter((_: any, i: number) => i % 3 === 0).map((time: string, i: number) => ({

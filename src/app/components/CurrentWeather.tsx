@@ -23,33 +23,16 @@ export const CurrentWeather: React.FC<{ data: WeatherData, loading: boolean }> =
   const [date, setDate] = useState<string>('');
 
   useEffect(() => {
-    const updateLocalClock = () => {
+    const updateClock = () => {
       const now = new Date();
-      
-      // Format time and date for the specific city's timezone
-      const timeStr = now.toLocaleTimeString('en-US', { 
-        hour: '2-digit', 
-        minute: '2-digit',
-        timeZone: data.timezone 
-      });
-      
-      const dateStr = now.toLocaleDateString('en-US', { 
-        weekday: 'long', 
-        month: 'long', 
-        day: 'numeric',
-        timeZone: data.timezone 
-      });
-
-      setTime(timeStr);
-      setDate(dateStr);
+      setTime(now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }));
+      setDate(now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }));
     };
 
-    updateLocalClock();
-    
-    const interval = setInterval(updateLocalClock, 60000);
-    
+    updateClock();
+    const interval = setInterval(updateClock, 60000);
     return () => clearInterval(interval);
-  }, [data.timezone]);
+  }, []);
 
   return (
     <GlassCard className="relative overflow-hidden min-h-[400px] flex flex-col justify-between" delay={0.1}>
@@ -92,8 +75,8 @@ export const CurrentWeather: React.FC<{ data: WeatherData, loading: boolean }> =
 
         <div className="w-full md:w-auto md:text-right space-y-1">
           <p className="text-white/40 uppercase tracking-widest text-xs font-bold">Local Time</p>
-          <p className="text-3xl font-medium">{time || '--:--'}</p>
-          <p className="text-white/60">{date || 'Loading...'}</p>
+          <p className="text-3xl font-medium">{time}</p>
+          <p className="text-white/60">{date}</p>
           <div className="pt-4">
             <p className="text-[10px] text-accent/60 uppercase tracking-[0.2em] font-bold">
               Last Sync: {data.lastUpdated}
