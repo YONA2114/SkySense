@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { smartOutfitAdvisor, SmartOutfitAdvisorOutput } from '@/ai/flows/smart-outfit-advisor';
 import { WeatherData } from '../lib/weather-types';
 import { GlassCard } from './GlassCard';
-import { Sparkles, Shirt, Activity, Info, Loader2, AlertCircle } from 'lucide-react';
+import { Sparkles, Shirt, Activity, Loader2, AlertCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export const SmartAdvisor: React.FC<{ weather: WeatherData }> = ({ weather }) => {
@@ -45,7 +45,6 @@ export const SmartAdvisor: React.FC<{ weather: WeatherData }> = ({ weather }) =>
           <Sparkles className="h-5 w-5 text-accent animate-pulse" />
           AI Smart Advisor
         </h3>
-        <Info className="h-4 w-4 text-white/20 cursor-help" />
       </div>
 
       <AnimatePresence mode="wait">
