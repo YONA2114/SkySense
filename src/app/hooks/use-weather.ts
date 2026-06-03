@@ -5,16 +5,35 @@ import { useState, useEffect, useCallback } from 'react';
 import { WeatherData, WeatherCondition } from '../lib/weather-types';
 
 /**
- * Maps WMO Weather Codes to our local WeatherCondition type.
+ * Maps WeatherAPI.com condition text and day status to our local WeatherCondition type.
  */
-function mapWMOCode(code: number, isDay: boolean): WeatherCondition {
-  if (code === 0) return isDay ? 'Sunny' : 'Night Clear';
-  if (code >= 1 && code <= 3) return 'Cloudy';
-  if (code === 45 || code === 48) return 'Fog';
-  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return 'Rainy';
-  if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) return 'Snow';
-  if (code >= 95) return 'Thunderstorm';
-  return 'Sunny';
+function mapCondition(text: string, isDay: boolean): WeatherCondition {
+  const t = text.toLowerCase();
+  if (t.includes('thunder')) return 'Thunderstorm';
+  if (t.includes('snow') || t.includes('sleet') || t.includes('ice') || t.includes('blizzard')) return 'Snow';
+  if (t.includes('rain') || t.includes('drizzle') || t.includes('shower')) return 'Rainy';
+  if (t.includes('mist') || t.includes('fog')) return 'Fog';
+  if (t.includes('cloudy') || t.includes('overcast') || t.includes('patchy')) return 'Cloudy';
+  if (t.includes('sunny') || t.includes('clear')) {
+    return isDay ? 'Sunny' : 'Night Clear';
+  }
+  return isDay ? 'Sunny' : 'Night Clear';
+}
+
+/**
+ * Converts US-EPA-Index to a 0-100 scale for the UI progress bar.
+ */
+function mapAQI(index: number): number {
+  // Index 1-6: 1: Good, 2: Moderate, 3: Unhealthy for sensitive groups, 4: Unhealthy, 5: Very Unhealthy, 6: Hazardous
+  const mapping: Record<number, number> = {
+    1: 15,
+    2: 45,
+    3: 65,
+    4: 80,
+    5: 95,
+    6: 100
+  };
+  return mapping[index] || 25;
 }
 
 export function useWeather() {
@@ -24,62 +43,57 @@ export function useWeather() {
   const [city, setCity] = useState('Mumbai');
 
   const fetchWeather = useCallback(async (targetCity: string) => {
+    const apiKey = process.env.NEXT_PUBLIC_WEATHER_API_KEY;
+    
+    if (!apiKey) {
+      setError("Atmospheric access key missing.");
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     setError(null);
 
     try {
-      // 1. Geocoding - Find lat/lon for city (Keyless API)
-      const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(targetCity)}&count=1&language=en&format=json`);
-      const geoData = await geoRes.json();
-
-      if (!geoData.results || geoData.results.length === 0) {
-        throw new Error(`City "${targetCity}" not found.`);
+      const res = await fetch(
+        `https://api.weatherapi.com/v1/forecast.json?key=${apiKey}&q=${encodeURIComponent(targetCity)}&days=7&aqi=yes`
+      );
+      
+      if (!res.ok) {
+        const errData = await res.json();
+        throw new Error(errData.error?.message || "Atmospheric sync failed.");
       }
 
-      const { latitude, longitude, name, country_code, timezone } = geoData.results[0];
-
-      // 2. Weather Data - Fetch current, hourly, and daily (Keyless API)
-      const weatherRes = await fetch(
-        `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,surface_pressure,visibility&hourly=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max&timezone=${encodeURIComponent(timezone)}`
-      );
-      const wData = await weatherRes.json();
-
-      // 3. Air Quality Data - Fetch current AQI (Keyless API)
-      const aqiRes = await fetch(
-        `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${latitude}&longitude=${longitude}&current=european_aqi`
-      );
-      const aqiData = await aqiRes.json();
-
-      const current = wData.current;
-      const daily = wData.daily;
-      const hourly = wData.hourly;
-      const airQualityValue = aqiData.current?.european_aqi || 25;
+      const w = await res.json();
+      const current = w.current;
+      const forecast = w.forecast.forecastday;
+      const location = w.location;
 
       const result: WeatherData = {
-        city: name,
-        country: country_code,
-        temperature: Math.round(current.temperature_2m),
-        condition: mapWMOCode(current.weather_code, current.is_day === 1),
-        feelsLike: Math.round(current.apparent_temperature),
-        humidity: current.relative_humidity_2m,
-        windSpeed: Math.round(current.wind_speed_10m),
-        uvIndex: daily.uv_index_max[0],
-        visibility: Math.round(current.visibility / 1000), // convert to km
-        airQuality: airQualityValue,
-        sunrise: new Date(daily.sunrise[0]).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        sunset: new Date(daily.sunset[0]).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        rainProbability: daily.precipitation_probability_max[0],
-        hourly: Array.from({ length: 8 }).map((_, i) => ({
-          time: new Date(hourly.time[i]).toLocaleTimeString([], { hour: 'numeric', hour12: true }),
-          temp: Math.round(hourly.temperature_2m[i]),
-          icon: mapWMOCode(hourly.weather_code[i], true).toLowerCase().replace(' ', '-')
+        city: location.name,
+        country: location.country,
+        temperature: Math.round(current.temp_c),
+        condition: mapCondition(current.condition.text, current.is_day === 1),
+        feelsLike: Math.round(current.feelslike_c),
+        humidity: current.humidity,
+        windSpeed: Math.round(current.wind_kph),
+        uvIndex: current.uv,
+        visibility: Math.round(current.vis_km),
+        airQuality: mapAQI(current.air_quality['us-epa-index']),
+        sunrise: forecast[0].astro.sunrise,
+        sunset: forecast[0].astro.sunset,
+        rainProbability: forecast[0].day.daily_chance_of_rain,
+        hourly: forecast[0].hour.filter((_: any, i: number) => i % 3 === 0).slice(0, 8).map((h: any) => ({
+          time: new Date(h.time).toLocaleTimeString([], { hour: 'numeric', hour12: true }),
+          temp: Math.round(h.temp_c),
+          icon: mapCondition(h.condition.text, h.is_day === 1).toLowerCase().replace(' ', '-')
         })),
-        daily: daily.time.map((time: string, i: number) => ({
-          day: new Date(time).toLocaleDateString('en-US', { weekday: 'short' }),
-          high: Math.round(daily.temperature_2m_max[i]),
-          low: Math.round(daily.temperature_2m_min[i]),
-          condition: mapWMOCode(daily.weather_code[i], true),
-          icon: mapWMOCode(daily.weather_code[i], true).toLowerCase().replace(' ', '-')
+        daily: forecast.map((d: any) => ({
+          day: new Date(d.date).toLocaleDateString('en-US', { weekday: 'short' }),
+          high: Math.round(d.day.maxtemp_c),
+          low: Math.round(d.day.mintemp_c),
+          condition: mapCondition(d.day.condition.text, true),
+          icon: mapCondition(d.day.condition.text, true).toLowerCase().replace(' ', '-')
         }))
       };
 
