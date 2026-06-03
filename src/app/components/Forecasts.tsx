@@ -43,13 +43,13 @@ export const Forecasts: React.FC<{ data: WeatherData }> = ({ data }) => {
           <span className="text-xs text-white/40 uppercase tracking-widest font-bold">24 Hours</span>
         </div>
         
-        {/* Cinematic Scroll with Edge Masking */}
+        {/* Cinematic Scroll with Edge Masking and Styled Transparent Scrollbar */}
         <div className="relative group/scroll">
           <div 
-            className="flex overflow-x-auto gap-8 pb-4 scrollbar-hide scroll-smooth"
+            className="flex overflow-x-auto gap-8 pb-4 scrollbar-transparent scroll-smooth"
             style={{ 
-              maskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)',
-              WebkitMaskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)'
+              maskImage: 'linear-gradient(to right, transparent, black 8%, black 92%, transparent)',
+              WebkitMaskImage: 'linear-gradient(to right, transparent, black 8%, black 92%, transparent)'
             }}
           >
             {data.hourly.map((h, i) => (
