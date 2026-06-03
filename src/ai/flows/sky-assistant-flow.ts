@@ -1,11 +1,8 @@
+
 'use server';
 
 /**
- * @fileOverview A general-purpose SkySense Assistant powered by Gemini.
- *
- * - skyAssistant - A function that handles the AI chat process.
- * - SkyAssistantInput - The input type for the skyAssistant function.
- * - SkyAssistantOutput - The return type for the skyAssistant function.
+ * @fileOverview A resilient SkySense Assistant powered by Gemini.
  */
 
 import { ai } from '@/ai/genkit';
@@ -41,11 +38,16 @@ const skyAssistantFlow = ai.defineFlow(
     outputSchema: SkyAssistantOutputSchema,
   },
   async (input) => {
-    const { output } = await prompt(input);
-    if (!output) {
-      return { reply: "I'm having a bit of trouble syncing with my atmospheric sensors. Could you ask again?" };
+    try {
+      const { output } = await prompt(input);
+      if (output) return output;
+    } catch (error) {
+      console.warn("SkyAssistant Quota Error: Returning static helpful response.");
     }
-    return output;
+    
+    return { 
+      reply: "My atmospheric intelligence core is currently recalibrating due to high demand. I can still assist with standard weather readouts on your dashboard, but my advanced conversational systems are temporarily in low-power mode." 
+    };
   }
 );
 

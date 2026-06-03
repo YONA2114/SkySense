@@ -1,11 +1,10 @@
+
 'use server';
 
 /**
- * @fileOverview Smart Outfit & Activity Advisor powered by Gemini.
+ * @fileOverview Smart Outfit & Activity Advisor with local fallback.
  *
- * - smartOutfitAdvisor - A function that provides clothing and activity recommendations.
- * - SmartOutfitAdvisorInput - The input type for the function.
- * - SmartOutfitAdvisorOutput - The return type for the function.
+ * - smartOutfitAdvisor - Provides recommendations with AI fallback logic.
  */
 
 import { ai } from '@/ai/genkit';
@@ -52,14 +51,41 @@ const smartOutfitAdvisorFlow = ai.defineFlow(
     outputSchema: SmartOutfitAdvisorOutputSchema,
   },
   async (input) => {
-    const { output } = await prompt(input);
-    if (!output) {
-      return { 
-        clothingRecommendation: "Dress comfortably for the local conditions in your area.",
-        activityWarning: "Standard atmospheric caution is advised for all outdoor pursuits." 
-      };
+    try {
+      const { output } = await prompt(input);
+      if (output) return output;
+    } catch (error) {
+      console.warn("AI Smart Advisor Error (likely quota): Falling back to atmospheric logic.");
     }
-    return output;
+
+    // High-fidelity fallback logic
+    let clothing = "";
+    let warning = "";
+
+    if (input.temperature > 28) {
+      clothing = "Light linen fabrics or moisture-wicking cotton are recommended for this warmth.";
+    } else if (input.temperature > 18) {
+      clothing = "A light shirt and comfortable trousers. Consider a thin layer for breezy moments.";
+    } else if (input.temperature > 10) {
+      clothing = "Layering is essential. A stylish light sweater or a classic trench coat would be perfect.";
+    } else {
+      clothing = "Thermal layers and a heavy insulated coat are vital for maintaining core temperature.";
+    }
+
+    if (input.rainProbability > 40) {
+      warning = "Significant precipitation probability detected. Ensure an umbrella or waterproof shell is accessible.";
+    } else if (input.uvIndex > 7) {
+      warning = "Extreme UV radiation detected. High-SPF protection and polarized eyewear are mandatory for outdoor duration.";
+    } else if (input.windSpeed > 30) {
+      warning = "Increased wind resistance noted. Secure loose accessories and maintain atmospheric awareness.";
+    } else {
+      warning = "Atmospheric conditions are stable. Standard outdoor activity is currently optimal.";
+    }
+
+    return {
+      clothingRecommendation: clothing,
+      activityWarning: warning + " (AI offline - using local logic)"
+    };
   }
 );
 
