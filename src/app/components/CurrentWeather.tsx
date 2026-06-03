@@ -90,11 +90,6 @@ export const CurrentWeather: React.FC<{ data: WeatherData, loading: boolean }> =
           <p className="text-white/40 uppercase tracking-widest text-xs font-bold">Local Time</p>
           <p className="text-3xl font-medium">{time}</p>
           <p className="text-white/60">{date}</p>
-          <div className="pt-4">
-            <p className="text-[10px] text-accent/60 uppercase tracking-[0.2em] font-bold">
-              Last Sync: {data.lastUpdated}
-            </p>
-          </div>
         </div>
       </div>
     </GlassCard>
