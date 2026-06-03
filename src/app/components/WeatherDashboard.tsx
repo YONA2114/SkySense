@@ -107,7 +107,7 @@ export const WeatherDashboard: React.FC = () => {
         </div>
       </main>
 
-      <SkyAssistant currentCity={data.city} />
+      <SkyAssistant weather={data} />
       
       <footer className="max-w-7xl mx-auto mt-20 py-10 border-t border-white/5 text-white/20 text-[10px] font-bold tracking-widest uppercase text-center md:text-left">
         <p>&copy; 2024 SkySense Oracle. Stable Atmospheric Intelligence.</p>

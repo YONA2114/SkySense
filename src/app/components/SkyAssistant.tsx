@@ -8,13 +8,14 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { WeatherData } from '../lib/weather-types';
 
 interface Message {
   role: 'user' | 'assistant';
   content: string;
 }
 
-export const SkyAssistant: React.FC<{ currentCity?: string }> = ({ currentCity }) => {
+export const SkyAssistant: React.FC<{ weather: WeatherData }> = ({ weather }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isLimitedMode, setIsLimitedMode] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
@@ -42,7 +43,13 @@ export const SkyAssistant: React.FC<{ currentCity?: string }> = ({ currentCity }
     try {
       const result = await skyAssistant({
         message: userMessage,
-        context: currentCity ? `The user is currently looking at weather for ${currentCity}.` : undefined
+        context: `The user is currently looking at weather for ${weather.city}, ${weather.country}.`,
+        temperature: weather.temperature,
+        humidity: weather.humidity,
+        rainProbability: weather.rainProbability,
+        uvIndex: weather.uvIndex,
+        airQuality: weather.airQuality,
+        condition: weather.condition,
       });
       setMessages(prev => [...prev, { role: 'assistant', content: result.reply }]);
       setIsLimitedMode(result.isLimited);
