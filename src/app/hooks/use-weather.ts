@@ -53,7 +53,8 @@ export function useWeather() {
       // Log coordinates for debugging
       console.log(`Syncing coordinates for ${name}: ${latitude}, ${longitude}`);
 
-      const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,visibility,wind_speed_10m,time&hourly=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max&timezone=auto`;
+      // Open-Meteo parameters: visibility is in hourly, time is automatically included in current
+      const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code,visibility&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max&timezone=auto`;
       const aqiUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${latitude}&longitude=${longitude}&current=us_aqi`;
 
       // 2. Parallel Fetch with improved error handling
@@ -66,6 +67,12 @@ export function useWeather() {
         const weatherStatus = weatherRes.status;
         const aqiStatus = aqiRes.status;
         console.error(`API Sync Failure | Weather: ${weatherStatus} | AQI: ${aqiStatus}`);
+        
+        if (!weatherRes.ok) {
+          const weatherErr = await weatherRes.text();
+          console.error("Weather API Details:", weatherErr);
+        }
+        
         throw new Error(`Atmospheric sync failed (Weather: ${weatherStatus}, AQI: ${aqiStatus})`);
       }
 
@@ -83,7 +90,7 @@ export function useWeather() {
         return new Date(isoString).toLocaleTimeString([], { hour: 'numeric', hour12: true });
       };
 
-      // Use the API's current time for "Last Sync"
+      // Use the API's actual data time for "Last Sync"
       const apiSyncTime = new Date(current.time).toLocaleTimeString('en-US', { 
         hour: '2-digit', 
         minute: '2-digit'
@@ -98,7 +105,8 @@ export function useWeather() {
         humidity: current.relative_humidity_2m,
         windSpeed: Math.round(current.wind_speed_10m),
         uvIndex: Math.round(daily.uv_index_max[0]),
-        visibility: Math.round(current.visibility / 1000),
+        // Visibility is in hourly, get the first current value
+        visibility: Math.round(hourly.visibility[0] / 1000),
         airQuality: a.current.us_aqi,
         sunrise: new Date(daily.sunrise[0]).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         sunset: new Date(daily.sunset[0]).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
