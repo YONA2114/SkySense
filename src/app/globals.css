@@ -70,8 +70,8 @@
   }
 
   .scrollbar-transparent::-webkit-scrollbar {
-    height: 4px;
-    width: 4px;
+    height: 8px;
+    width: 8px;
   }
   .scrollbar-transparent::-webkit-scrollbar-track {
     background: transparent;
