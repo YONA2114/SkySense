@@ -8,17 +8,15 @@ import { Forecasts } from './Forecasts';
 import { MetricsGrid } from './MetricsGrid';
 import { SmartAdvisor } from './SmartAdvisor';
 import { SkyAssistant } from './SkyAssistant';
-import { Search, MapPin, Loader2, Sparkles, AlertCircle } from 'lucide-react';
+import { Search, MapPin, Loader2, Sparkles } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useToast } from '@/hooks/use-toast';
+import { motion } from 'framer-motion';
 
 export const WeatherDashboard: React.FC = () => {
   const { data, loading, error, searchCity } = useWeather();
   const [searchValue, setSearchValue] = useState('');
   const [greeting, setGreeting] = useState<string>('Hello');
-  const { toast } = useToast();
 
   useEffect(() => {
     if (data?.timezone) {
