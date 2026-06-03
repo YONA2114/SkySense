@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useEffect, useState, useMemo } from 'react';
@@ -50,7 +49,7 @@ export const AtmosphericBackground: React.FC<AtmosphericBackgroundProps> = ({ we
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 2.5, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 3.5, ease: [0.16, 1, 0.3, 1] }}
           className="absolute inset-0"
         >
           {scene}
@@ -58,7 +57,7 @@ export const AtmosphericBackground: React.FC<AtmosphericBackgroundProps> = ({ we
       </AnimatePresence>
       
       {/* Global Cinematic Vignette */}
-      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.4)_100%)]" />
+      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.5)_100%)] transition-opacity duration-1000" />
     </div>
   );
 };

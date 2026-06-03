@@ -54,6 +54,8 @@
   }
   body {
     @apply bg-background text-foreground font-body overflow-x-hidden selection:bg-primary/30;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-headline;
@@ -70,60 +72,36 @@
   }
 
   .scrollbar-transparent::-webkit-scrollbar {
-    height: 12px;
-    width: 12px;
+    height: 8px;
+    width: 8px;
   }
   .scrollbar-transparent::-webkit-scrollbar-track {
     background: transparent;
   }
   .scrollbar-transparent::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.15);
-    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
     @apply transition-colors;
   }
   .scrollbar-transparent::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.2);
   }
 }
 
 .glass {
   @apply backdrop-blur-2xl bg-white/10 border border-white/20 shadow-xl;
-}
-
-.glass-dark {
-  @apply backdrop-blur-3xl bg-black/20 border border-white/5 shadow-2xl;
+  will-change: transform, opacity, background-color;
 }
 
 .text-glow {
-  text-shadow: 0 0 20px rgba(72, 173, 224, 0.4);
+  text-shadow: 0 0 30px rgba(72, 173, 224, 0.5);
 }
 
-@keyframes float {
-  0% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
-  100% { transform: translateY(0px); }
+@keyframes pulse-slow {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.05); }
 }
 
-.animate-float {
-  animation: float 6s ease-in-out infinite;
-}
-
-@keyframes rain {
-  0% { transform: translateY(-100vh); }
-  100% { transform: translateY(100vh); }
-}
-
-.rain-drop {
-  @apply absolute bg-white/20 w-[1px] h-[20px];
-  animation: rain 1s linear infinite;
-}
-
-@keyframes snowflake {
-  0% { transform: translateY(-10vh) rotate(0deg); }
-  100% { transform: translateY(110vh) rotate(360deg); }
-}
-
-.snow-flake {
-  @apply absolute bg-white/60 rounded-full;
-  animation: snowflake 10s linear infinite;
+.animate-pulse-slow {
+  animation: pulse-slow 8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }

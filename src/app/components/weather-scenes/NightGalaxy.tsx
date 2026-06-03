@@ -1,4 +1,3 @@
-
 "use client"
 
 import React from 'react';
@@ -6,35 +5,35 @@ import { motion } from 'framer-motion';
 
 export const NightGalaxy: React.FC = () => {
   return (
-    <div className="absolute inset-0 bg-gradient-to-br from-[#000428] via-[#004e92] to-[#1a2a6c]">
+    <div className="absolute inset-0 bg-gradient-to-br from-[#000428] via-[#004e92] to-[#1a2a6c] transition-all duration-[3000ms] ease-in-out">
       {/* Nebula Glows */}
-      <div className="absolute top-1/4 left-1/4 w-[80vw] h-[80vh] bg-purple-600/10 blur-[180px] rounded-full animate-pulse-slow" />
-      <div className="absolute bottom-1/4 right-1/4 w-[70vw] h-[70vh] bg-blue-600/10 blur-[180px] rounded-full animate-pulse-slow" style={{ animationDelay: '2s' }} />
+      <div className="absolute top-1/4 left-1/4 w-[90vw] h-[90vh] bg-purple-600/10 blur-[220px] rounded-full animate-pulse-slow" />
+      <div className="absolute bottom-1/4 right-1/4 w-[80vw] h-[80vh] bg-blue-600/10 blur-[220px] rounded-full animate-pulse-slow" style={{ animationDelay: '3s' }} />
 
       {/* Moon Glow */}
-      <div className="absolute top-20 right-20 w-32 h-32 bg-indigo-100/20 blur-3xl rounded-full" />
+      <div className="absolute top-20 right-20 w-48 h-48 bg-indigo-100/15 blur-[120px] rounded-full" />
 
       {/* Starfield */}
       <div className="absolute inset-0 overflow-hidden">
-        {[...Array(60)].map((_, i) => (
+        {[...Array(80)].map((_, i) => (
           <motion.div
             key={i}
             initial={{ 
               x: `${Math.random() * 100}%`, 
               y: `${Math.random() * 100}%`,
-              opacity: Math.random() * 0.5 + 0.2
+              opacity: Math.random() * 0.4 + 0.1
             }}
             animate={{ 
-              opacity: [0.2, 0.8, 0.2],
-              scale: [1, 1.3, 1]
+              opacity: [0.1, 0.7, 0.1],
+              scale: [1, 1.2, 1]
             }}
             transition={{ 
-              duration: 3 + Math.random() * 4, 
+              duration: 4 + Math.random() * 6, 
               repeat: Infinity,
               ease: "easeInOut",
-              delay: Math.random() * 5
+              delay: Math.random() * 8
             }}
-            className="absolute w-1 h-1 bg-white rounded-full blur-[0.5px]"
+            className="absolute w-1 h-1 bg-white rounded-full blur-[0.8px] will-change-transform"
           />
         ))}
       </div>
