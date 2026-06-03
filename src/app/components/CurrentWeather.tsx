@@ -25,14 +25,27 @@ export const CurrentWeather: React.FC<{ data: WeatherData, loading: boolean }> =
   useEffect(() => {
     const updateClock = () => {
       const now = new Date();
-      setTime(now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }));
-      setDate(now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }));
+      // Format time using the city's local timezone
+      const timeStr = now.toLocaleTimeString('en-US', { 
+        hour: '2-digit', 
+        minute: '2-digit',
+        timeZone: data.timezone 
+      });
+      const dateStr = now.toLocaleDateString('en-US', { 
+        weekday: 'long', 
+        month: 'long', 
+        day: 'numeric',
+        timeZone: data.timezone 
+      });
+      
+      setTime(timeStr);
+      setDate(dateStr);
     };
 
     updateClock();
-    const interval = setInterval(updateClock, 60000);
+    const interval = setInterval(updateClock, 10000); // Update every 10 seconds for better precision
     return () => clearInterval(interval);
-  }, []);
+  }, [data.timezone]);
 
   return (
     <GlassCard className="relative overflow-hidden min-h-[400px] flex flex-col justify-between" delay={0.1}>

@@ -48,7 +48,7 @@ export function useWeather() {
 
       const { latitude, longitude, name, country } = geoData.results[0];
 
-      // 2. Fetch Weather Data
+      // 2. Fetch Weather Data (Now fetching timezone)
       const weatherRes = await fetch(
         `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,visibility,wind_speed_10m,time&hourly=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max&timezone=auto`
       );
@@ -91,7 +91,7 @@ export function useWeather() {
           hour: '2-digit', 
           minute: '2-digit'
         }),
-        timezone: w.timezone,
+        timezone: w.timezone, // Crucial for local time display
         hourly: hourly.time.slice(0, 24).filter((_: any, i: number) => i % 3 === 0).map((time: string, i: number) => ({
           time: formatTime(time),
           temp: Math.round(hourly.temperature_2m[i * 3]),
