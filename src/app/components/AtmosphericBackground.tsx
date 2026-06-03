@@ -51,18 +51,16 @@ export const AtmosphericBackground: React.FC<AtmosphericBackgroundProps> = ({ we
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ 
-            duration: 1.2, 
-            ease: "easeInOut"
+            duration: 0.8, 
+            ease: "linear"
           }}
-          style={{ willChange: 'opacity' }}
-          className="absolute inset-0"
+          className="absolute inset-0 will-change-opacity"
         >
           {scene}
         </motion.div>
       </AnimatePresence>
       
-      {/* Global Cinematic Vignette */}
-      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.4)_100%)] transition-opacity duration-1000" />
+      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.4)_100%)]" />
     </div>
   );
 };
