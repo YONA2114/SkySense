@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -61,12 +62,10 @@ export const SkyAssistant: React.FC<{ currentCity?: string }> = ({ currentCity }
         className="fixed bottom-8 right-8 z-50"
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
-        whileHover={{ scale: 1.1 }}
-        whileTap={{ scale: 0.9 }}
       >
         <Button
           onClick={() => setIsOpen(!isOpen)}
-          className="h-16 w-16 rounded-full glass shadow-2xl border-primary/20 hover:bg-white/20"
+          className="h-16 w-16 rounded-full glass shadow-2xl border-primary/20 hover:bg-white/20 transition-all duration-300 hover:scale-125 active:scale-95"
           size="icon"
         >
           {isOpen ? <X size={28} /> : <MessageSquare size={28} />}
@@ -140,7 +139,7 @@ export const SkyAssistant: React.FC<{ currentCity?: string }> = ({ currentCity }
                     placeholder="Ask me anything..."
                     className="glass border-none h-11 text-white placeholder:text-white/20 rounded-xl"
                   />
-                  <Button type="submit" disabled={isLoading} className="h-11 w-11 rounded-xl bg-primary hover:bg-primary/80">
+                  <Button type="submit" disabled={isLoading} className="h-11 w-11 rounded-xl bg-primary hover:bg-primary/80 transition-transform active:scale-90">
                     <Send size={18} />
                   </Button>
                 </div>

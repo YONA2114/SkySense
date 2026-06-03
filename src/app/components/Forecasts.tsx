@@ -1,3 +1,4 @@
+
 "use client"
 
 import React from 'react';
@@ -43,7 +44,6 @@ export const Forecasts: React.FC<{ data: WeatherData }> = ({ data }) => {
           <span className="text-xs text-white/40 uppercase tracking-widest font-bold">24 Hours</span>
         </div>
         
-        {/* Cinematic Scroll with Edge Masking and Styled Transparent Scrollbar */}
         <div className="relative group/scroll">
           <div 
             className="flex overflow-x-auto gap-8 pb-8 scrollbar-transparent scroll-smooth"
@@ -53,7 +53,7 @@ export const Forecasts: React.FC<{ data: WeatherData }> = ({ data }) => {
             }}
           >
             {data.hourly.map((h, i) => (
-              <div key={i} className="flex flex-col items-center gap-3 min-w-[60px] transition-transform duration-300 hover:scale-110">
+              <div key={i} className="flex flex-col items-center gap-3 min-w-[60px] transition-transform duration-300 hover:scale-125 cursor-pointer">
                 <span className="text-[10px] font-bold text-white/40 uppercase tracking-tighter">{h.time}</span>
                 <ForecastIcon condition={h.icon} size={28} />
                 <span className="text-lg font-bold">{h.temp}°</span>
@@ -74,7 +74,7 @@ export const Forecasts: React.FC<{ data: WeatherData }> = ({ data }) => {
         </div>
         <div className="space-y-4">
           {data.daily.map((d, i) => (
-            <div key={i} className="flex items-center justify-between group cursor-default">
+            <div key={i} className="flex items-center justify-between group cursor-pointer transition-all duration-300 hover:scale-[1.05] hover:bg-white/5 p-2 rounded-2xl">
               <span className="w-12 text-sm font-semibold text-white/80 group-hover:text-white transition-colors">{d.day}</span>
               <div className="flex-1 flex justify-center">
                 <FullForecastIcon condition={d.condition} size={24} />
