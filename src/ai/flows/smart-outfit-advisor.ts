@@ -1,8 +1,7 @@
-
 'use server';
 
 /**
- * @fileOverview Smart Outfit & Activity Advisor with local fallback.
+ * @fileOverview Smart Outfit & Activity Advisor with intelligent local fallback.
  *
  * - smartOutfitAdvisor - Provides recommendations with AI fallback logic.
  */
@@ -25,6 +24,7 @@ export type SmartOutfitAdvisorInput = z.infer<typeof SmartOutfitAdvisorInputSche
 const SmartOutfitAdvisorOutputSchema = z.object({
   clothingRecommendation: z.string().describe('Specific, stylish clothing advice.'),
   activityWarning: z.string().describe('A safety or activity warning based on the weather.'),
+  isLimited: z.boolean().default(false).describe('Whether the response came from the fallback system.'),
 });
 export type SmartOutfitAdvisorOutput = z.infer<typeof SmartOutfitAdvisorOutputSchema>;
 
@@ -53,7 +53,7 @@ const smartOutfitAdvisorFlow = ai.defineFlow(
   async (input) => {
     try {
       const { output } = await prompt(input);
-      if (output) return output;
+      if (output) return { ...output, isLimited: false };
     } catch (error) {
       console.warn("AI Smart Advisor Error (likely quota): Falling back to atmospheric logic.");
     }
@@ -84,7 +84,8 @@ const smartOutfitAdvisorFlow = ai.defineFlow(
 
     return {
       clothingRecommendation: clothing,
-      activityWarning: warning + " (AI offline - using local logic)"
+      activityWarning: warning,
+      isLimited: true
     };
   }
 );

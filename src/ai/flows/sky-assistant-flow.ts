@@ -1,8 +1,7 @@
-
 'use server';
 
 /**
- * @fileOverview A resilient SkySense Assistant powered by Gemini.
+ * @fileOverview A resilient SkySense Assistant with intelligent local fallback.
  */
 
 import { ai } from '@/ai/genkit';
@@ -16,6 +15,7 @@ export type SkyAssistantInput = z.infer<typeof SkyAssistantInputSchema>;
 
 const SkyAssistantOutputSchema = z.object({
   reply: z.string().describe('The AI assistant reply.'),
+  isLimited: z.boolean().default(false).describe('Whether the response came from the fallback system.'),
 });
 export type SkyAssistantOutput = z.infer<typeof SkyAssistantOutputSchema>;
 
@@ -40,13 +40,45 @@ const skyAssistantFlow = ai.defineFlow(
   async (input) => {
     try {
       const { output } = await prompt(input);
-      if (output) return output;
+      if (output) return { ...output, isLimited: false };
     } catch (error) {
-      console.warn("SkyAssistant Quota Error: Returning static helpful response.");
+      console.warn("SkyAssistant Quota/Error: Activating Local Intelligence.");
     }
     
+    const msg = input.message.toLowerCase();
+    
+    // Intent Detection Logic
+    if (msg.includes("weather") || msg.includes("forecast")) {
+      return { 
+        reply: "Atmospheric AI is currently recalibrating, but your dashboard is still receiving live telemetry. You can view the 24-hour and 7-day trends directly on the main interface.",
+        isLimited: true
+      };
+    }
+
+    if (msg.match(/\b(hi|hello|hey|yo|greetings)\b/)) {
+      return {
+        reply: "SkySense protocol active. I am currently running on localized atmospheric logic due to high server demand, but I remain at your service for dashboard navigation.",
+        isLimited: true
+      };
+    }
+
+    if (msg.includes("temp") || msg.includes("hot") || msg.includes("cold")) {
+      return {
+        reply: "Real-time thermal sensors are active. Please refer to the primary display for the most accurate current temperature and 'feels like' index.",
+        isLimited: true
+      };
+    }
+
+    const fallbacks = [
+      "Neural weather core is temporarily limited. Atmospheric monitoring remains operational.",
+      "My advanced conversational systems are in low-power mode, but the SkySense Oracle is still processing live data.",
+      "Recalibrating atmospheric intelligence. Standard weather telemetry is still available on your dashboard.",
+      "High-altitude data sync in progress. My responses are limited to core functions at this moment."
+    ];
+    
     return { 
-      reply: "My atmospheric intelligence core is currently recalibrating due to high demand. I can still assist with standard weather readouts on your dashboard, but my advanced conversational systems are temporarily in low-power mode." 
+      reply: fallbacks[Math.floor(Math.random() * fallbacks.length)],
+      isLimited: true
     };
   }
 );

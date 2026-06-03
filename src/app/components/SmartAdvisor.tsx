@@ -39,11 +39,15 @@ export const SmartAdvisor: React.FC<{ weather: WeatherData }> = ({ weather }) =>
   }, [weather]);
 
   return (
-    <GlassCard className="border-primary/20 bg-primary/5 min-h-[220px]" delay={0.4}>
+    <GlassCard className={`min-h-[220px] transition-colors duration-700 ${advice?.isLimited ? 'border-orange-500/20 bg-orange-500/5' : 'border-primary/20 bg-primary/5'}`} delay={0.4}>
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-lg font-semibold flex items-center gap-2">
-          <Sparkles className="h-5 w-5 text-accent animate-pulse" />
-          AI Smart Advisor
+          {advice?.isLimited ? (
+            <AlertCircle className="h-5 w-5 text-orange-400" />
+          ) : (
+            <Sparkles className="h-5 w-5 text-accent animate-pulse" />
+          )}
+          {advice?.isLimited ? "Atmospheric Advisor (Limited)" : "AI Smart Advisor"}
         </h3>
       </div>
 
@@ -67,7 +71,7 @@ export const SmartAdvisor: React.FC<{ weather: WeatherData }> = ({ weather }) =>
             className="flex flex-col items-center justify-center h-32 gap-2 text-center"
           >
             <AlertCircle className="h-8 w-8 text-red-400/50" />
-            <p className="text-sm text-white/40">Advisor is temporarily offline due to high demand.</p>
+            <p className="text-sm text-white/40">Advisor is temporarily offline. Core metrics still active.</p>
           </motion.div>
         ) : advice ? (
           <motion.div 

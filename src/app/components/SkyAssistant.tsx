@@ -1,10 +1,9 @@
-
 "use client"
 
 import React, { useState, useRef, useEffect } from 'react';
 import { skyAssistant } from '@/ai/flows/sky-assistant-flow';
 import { GlassCard } from './GlassCard';
-import { MessageSquare, Send, X, Bot, User, Loader2, Sparkles } from 'lucide-react';
+import { MessageSquare, Send, X, Bot, User, Loader2, Sparkles, AlertCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,6 +16,7 @@ interface Message {
 
 export const SkyAssistant: React.FC<{ currentCity?: string }> = ({ currentCity }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [isLimitedMode, setIsLimitedMode] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
     { role: 'assistant', content: "Hello! I'm your SkySense assistant. How can I help you with the weather today?" }
   ]);
@@ -45,11 +45,13 @@ export const SkyAssistant: React.FC<{ currentCity?: string }> = ({ currentCity }
         context: currentCity ? `The user is currently looking at weather for ${currentCity}.` : undefined
       });
       setMessages(prev => [...prev, { role: 'assistant', content: result.reply }]);
+      setIsLimitedMode(result.isLimited);
     } catch (err) {
       setMessages(prev => [...prev, { 
         role: 'assistant', 
         content: "I'm sorry, I'm currently experiencing high demand and couldn't process that. Please try again in a moment." 
       }]);
+      setIsLimitedMode(true);
     } finally {
       setIsLoading(false);
     }
@@ -83,14 +85,16 @@ export const SkyAssistant: React.FC<{ currentCity?: string }> = ({ currentCity }
           >
             <GlassCard className="h-full flex flex-col p-0 overflow-hidden border-primary/30" hoverEffect={false}>
               {/* Header */}
-              <div className="p-4 border-b border-white/10 bg-primary/10 flex items-center justify-between">
+              <div className={`p-4 border-b border-white/10 flex items-center justify-between transition-colors duration-500 ${isLimitedMode ? 'bg-orange-500/10' : 'bg-primary/10'}`}>
                 <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-full bg-primary/20 flex items-center justify-center border border-primary/40">
-                    <Sparkles className="h-5 w-5 text-primary" />
+                  <div className={`h-10 w-10 rounded-full flex items-center justify-center border ${isLimitedMode ? 'bg-orange-500/20 border-orange-500/40' : 'bg-primary/20 border-primary/40'}`}>
+                    {isLimitedMode ? <AlertCircle className="h-5 w-5 text-orange-400" /> : <Sparkles className="h-5 w-5 text-primary" />}
                   </div>
                   <div>
                     <h3 className="font-bold text-sm tracking-tight">SkySense Assistant</h3>
-                    <p className="text-[10px] text-white/40 uppercase tracking-widest font-bold">Online</p>
+                    <p className={`text-[10px] uppercase tracking-widest font-bold ${isLimitedMode ? 'text-orange-400' : 'text-white/40'}`}>
+                      {isLimitedMode ? 'Limited Mode' : 'Online'}
+                    </p>
                   </div>
                 </div>
                 <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)} className="text-white/40 hover:text-white">
