@@ -7,14 +7,14 @@ import { motion } from 'framer-motion';
 export const SnowScene: React.FC = () => {
   return (
     <div className="absolute inset-0 bg-gradient-to-br from-[#E0EAFC] to-[#CFDEF3]">
-      <div className="absolute inset-0 bg-blue-900/10" />
+      <div className="absolute inset-0 bg-blue-900/5" />
 
-      {/* Frosted Air Layers */}
-      <div className="absolute inset-0 overflow-hidden">
-        {[...Array(5)].map((_, i) => (
+      {/* Frosted Air Layers - Static to preserve frame rate */}
+      <div className="absolute inset-0 overflow-hidden opacity-30">
+        {[...Array(3)].map((_, i) => (
           <div 
             key={i}
-            className="absolute w-[800px] h-[500px] bg-white/30 blur-[120px] rounded-full"
+            className="absolute w-[800px] h-[500px] bg-white/20 blur-[100px] rounded-full"
             style={{ 
               left: `${Math.random() * 100}%`, 
               top: `${Math.random() * 100}%`,
@@ -24,29 +24,26 @@ export const SnowScene: React.FC = () => {
         ))}
       </div>
 
-      {/* Falling Snowflakes */}
+      {/* Falling Snowflakes - Simplified particle count */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {[...Array(120)].map((_, i) => (
+        {[...Array(80)].map((_, i) => (
           <motion.div
             key={i}
             initial={{ y: "-5vh", x: `${Math.random() * 100}%` }}
             animate={{ 
               y: "105vh",
-              x: [`${Math.random() * 100}%`, `${Math.random() * 100 + (Math.random() - 0.5) * 10}%`]
             }}
             transition={{ 
-              duration: 5 + Math.random() * 8, 
+              duration: 8 + Math.random() * 10, 
               repeat: Infinity, 
               ease: "linear",
               delay: Math.random() * 10
             }}
-            className="absolute w-1.5 h-1.5 bg-white/60 rounded-full blur-[1px]"
+            className="absolute w-1 h-1 bg-white/50 rounded-full will-change-transform"
             style={{ scale: 0.5 + Math.random() }}
           />
         ))}
       </div>
-
-      <div className="absolute inset-0 backdrop-blur-[1px]" />
     </div>
   );
 };
