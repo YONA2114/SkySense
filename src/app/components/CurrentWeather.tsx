@@ -51,20 +51,24 @@ export const CurrentWeather: React.FC<{ data: WeatherData, loading: boolean }> =
 
   return (
     <GlassCard className="relative overflow-hidden min-h-[420px] flex flex-col justify-between" delay={0.1}>
-      <div className="absolute top-0 right-0 p-8 opacity-20 transform translate-x-10 -translate-y-10">
+      <motion.div 
+        initial={{ opacity: 0, scale: 0.8 }}
+        animate={{ opacity: 0.2, scale: 1 }}
+        transition={{ duration: 3, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
+        className="absolute top-0 right-0 p-8 transform translate-x-10 -translate-y-10"
+      >
         <ConditionIcon condition={data.condition} size={300} />
-      </div>
+      </motion.div>
 
       <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-end w-full h-full gap-8">
         <div className="space-y-6">
           <motion.div
-            initial={{ opacity: 0, scale: 0.85, y: 30 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ 
-              type: "spring", 
-              stiffness: 30, 
-              damping: 30,
-              delay: 0.6
+              duration: 2.2,
+              delay: 0.4,
+              ease: [0.16, 1, 0.3, 1]
             }}
             className="flex items-center gap-6"
           >
@@ -80,7 +84,7 @@ export const CurrentWeather: React.FC<{ data: WeatherData, loading: boolean }> =
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.8, duration: 2, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ delay: 0.7, duration: 2, ease: [0.16, 1, 0.3, 1] }}
             className="flex flex-wrap gap-4 pt-4"
           >
             <div className="glass px-6 py-3 rounded-full flex items-center gap-3">
@@ -95,9 +99,9 @@ export const CurrentWeather: React.FC<{ data: WeatherData, loading: boolean }> =
         </div>
 
         <motion.div 
-          initial={{ opacity: 0, x: 30 }}
+          initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 1, duration: 2.2, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ delay: 0.9, duration: 2.2, ease: [0.16, 1, 0.3, 1] }}
           className="w-full md:w-auto md:text-right space-y-2 pb-2"
         >
           <p className="text-accent/60 uppercase tracking-[0.3em] text-[10px] font-bold">Local Horizon</p>

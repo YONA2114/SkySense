@@ -46,10 +46,10 @@ export const AtmosphericBackground: React.FC<AtmosphericBackgroundProps> = ({ we
       <AnimatePresence mode="wait">
         <motion.div
           key={weather.weatherCode + (weather.isDay ? 'd' : 'n')}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+          initial={{ opacity: 0, filter: 'blur(30px)' }}
+          animate={{ opacity: 1, filter: 'blur(0px)' }}
+          exit={{ opacity: 0, filter: 'blur(30px)' }}
+          transition={{ duration: 2.5, ease: [0.16, 1, 0.3, 1] }}
           className="absolute inset-0"
         >
           {scene}
@@ -57,7 +57,7 @@ export const AtmosphericBackground: React.FC<AtmosphericBackgroundProps> = ({ we
       </AnimatePresence>
       
       {/* Global Cinematic Vignette */}
-      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.5)_100%)] transition-opacity duration-700" />
+      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.6)_100%)] transition-opacity duration-1000" />
     </div>
   );
 };
