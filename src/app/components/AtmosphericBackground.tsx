@@ -1,7 +1,7 @@
 "use client"
 
-import React, { useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useMemo, useEffect } from 'react';
+import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { WeatherCondition } from '../lib/weather-types';
 
 interface AtmosphericBackgroundProps {
@@ -9,6 +9,34 @@ interface AtmosphericBackgroundProps {
 }
 
 export const AtmosphericBackground: React.FC<AtmosphericBackgroundProps> = ({ condition }) => {
+  // Mouse tracking for interactive background
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+
+  // Smooth springs for fluid movement
+  const springConfig = { stiffness: 40, damping: 30, mass: 1 };
+  const smoothX = useSpring(mouseX, springConfig);
+  const smoothY = useSpring(mouseY, springConfig);
+
+  // Parallax transforms
+  const translateX = useTransform(smoothX, [-500, 500], [-30, 30]);
+  const translateY = useTransform(smoothY, [-500, 500], [-30, 30]);
+  const rotateX = useTransform(smoothY, [-500, 500], [2, -2]);
+  const rotateY = useTransform(smoothX, [-500, 500], [-2, 2]);
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      const { clientX, clientY } = e;
+      const x = clientX - window.innerWidth / 2;
+      const y = clientY - window.innerHeight / 2;
+      mouseX.set(x);
+      mouseY.set(y);
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, [mouseX, mouseY]);
+
   const gradient = useMemo(() => {
     switch (condition) {
       case 'Sunny': return 'from-[#48ADE0] via-[#5FBBE8] to-[#FFB75E]';
@@ -83,15 +111,21 @@ export const AtmosphericBackground: React.FC<AtmosphericBackgroundProps> = ({ co
   };
 
   return (
-    <div className="fixed inset-0 -z-10 w-full h-full overflow-hidden bg-background">
+    <div className="fixed inset-0 -z-10 w-full h-full overflow-hidden bg-background perspective-1000">
       <AnimatePresence mode="wait">
         <motion.div
           key={condition}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
+          initial={{ opacity: 0, scale: 1.1 }}
+          animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 3.5, ease: [0.33, 1, 0.68, 1] }}
-          className={`absolute inset-0 bg-gradient-to-br ${gradient}`}
+          style={{ 
+            x: translateX, 
+            y: translateY,
+            rotateX: rotateX,
+            rotateY: rotateY
+          }}
+          transition={{ duration: 3.5, ease: [0.16, 1, 0.3, 1] }}
+          className={`absolute -inset-[10%] bg-gradient-to-br ${gradient}`}
         />
       </AnimatePresence>
 
@@ -100,8 +134,9 @@ export const AtmosphericBackground: React.FC<AtmosphericBackgroundProps> = ({ co
       {condition === 'Sunny' && (
         <motion.div 
           animate={{ rotate: 360 }}
+          style={{ x: translateX, y: translateY }}
           transition={{ duration: 60, repeat: Infinity, ease: "linear" }}
-          className="absolute -top-20 -right-20 w-[400px] h-[400px] bg-yellow-400/20 blur-[100px] rounded-full" 
+          className="absolute -top-20 -right-20 w-[600px] h-[600px] bg-yellow-400/20 blur-[120px] rounded-full" 
         />
       )}
 
@@ -114,7 +149,7 @@ export const AtmosphericBackground: React.FC<AtmosphericBackgroundProps> = ({ co
       )}
 
       {condition === 'Fog' && (
-        <div className="absolute inset-0 backdrop-blur-sm pointer-events-none bg-white/5" />
+        <div className="absolute inset-0 backdrop-blur-md pointer-events-none bg-white/10" />
       )}
 
       <Particles />
