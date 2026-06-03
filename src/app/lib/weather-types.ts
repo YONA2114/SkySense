@@ -1,3 +1,14 @@
+export type WeatherSceneType = 
+  | 'clear-day' 
+  | 'clear-night' 
+  | 'clouds-day'
+  | 'clouds-night'
+  | 'rain' 
+  | 'thunderstorm' 
+  | 'snow' 
+  | 'fog' 
+  | 'sandstorm';
+
 export type WeatherCondition = 
   | 'Sunny' 
   | 'Rainy' 
@@ -5,7 +16,8 @@ export type WeatherCondition =
   | 'Snow' 
   | 'Cloudy' 
   | 'Night Clear' 
-  | 'Fog';
+  | 'Fog'
+  | 'Dust';
 
 export interface WeatherData {
   city: string;
@@ -21,15 +33,12 @@ export interface WeatherData {
   sunrise: string;
   sunset: string;
   rainProbability: number;
+  precipitation: number;
+  cloudCover: number;
+  isDay: boolean;
+  weatherCode: number;
   lastUpdated: string;
   timezone: string;
   hourly: { time: string; temp: number; icon: string }[];
   daily: { day: string; high: number; low: number; condition: WeatherCondition; icon: string }[];
-}
-
-export interface GeolocationState {
-  lat: number | null;
-  lon: number | null;
-  loading: boolean;
-  error: string | null;
 }
